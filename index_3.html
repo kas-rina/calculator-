@@ -1,0 +1,3123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AHS Quantity Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --orange:  #E86B2E;
+    --dark:    #111111;
+    --gray:    #F7F4F2;
+    --border:  #E8D8CC;
+    --text:    #1a1a1a;
+    --muted:   #8A7060;
+    --green:   #2D6A4F;
+    --red:     #C00000;
+    --orange2: #D45A1E;
+    --light:   #FDE8D8;
+    --orangelight: #FFF0E8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #E86B2E 0%, #D45A1E 100%);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 4px solid rgba(0,0,0,0.15);
+    box-shadow: 0 4px 20px rgba(232,107,46,0.4);
+  }
+  .header-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: white;
+    letter-spacing: 3px;
+  }
+  .header-logo span { color: rgba(255,255,255,0.75); }
+  .header-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .header-divider {
+    width: 2px; height: 40px;
+    background: rgba(255,255,255,0.3);
+    margin: 0 8px;
+  }
+
+  /* Layout */
+  .main {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    min-height: calc(100vh - 88px);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: #1a1a1a;
+    padding: 32px 24px;
+    border-right: 1px solid rgba(232,107,46,0.15);
+    overflow-y: auto;
+    height: calc(100vh - 96px);
+  }
+
+  .sidebar-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--orange);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .scope-btn {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    margin-bottom: 6px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 8px;
+    color: rgba(255,255,255,0.7);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .scope-btn:hover {
+    background: rgba(232,107,46,0.2);
+    border-color: var(--orange);
+    color: white;
+  }
+  .scope-btn.active {
+    background: var(--orange);
+    border-color: var(--orange2);
+    color: white;
+    font-weight: 600;
+  }
+  .scope-btn .scope-icon { margin-right: 10px; }
+
+  /* Content */
+  .content {
+    background: var(--gray);
+    padding: 40px;
+    overflow-y: scroll;
+    height: calc(100vh - 96px);
+    scroll-behavior: smooth;
+  }
+
+  .calc-panel { display: none; }
+  .calc-panel.active { display: block; }
+
+  .panel-header {
+    margin-bottom: 32px;
+  }
+  .panel-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--orange);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .panel-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+  .panel-divider {
+    height: 3px;
+    background: linear-gradient(90deg, var(--orange), transparent);
+    margin-top: 12px;
+    border-radius: 2px;
+  }
+
+  /* Form grid */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .form-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid.full  { grid-template-columns: 1fr; }
+
+  .field {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    transition: border-color 0.2s;
+  }
+  .field:focus-within { border-color: var(--orange); }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .field input, .field select {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+    background: transparent;
+  }
+  .field select { font-family: 'DM Sans', sans-serif; font-size: 15px; }
+  .field .unit {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .note-box {
+    background: var(--orangelight);
+    border-left: 3px solid var(--orange);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: #7A3010;
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  /* Calculate button */
+  .calc-btn {
+    background: var(--orange);
+    color: white;
+    border: none;
+    padding: 16px 40px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 12px rgba(232,107,46,0.35);
+  }
+  .calc-btn:hover { background: var(--orange2); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(232,107,46,0.45); }
+  .calc-btn:active { transform: translateY(0); }
+
+  /* Results */
+  .results {
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+  .results.show { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .results-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: var(--orange);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .result-card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: #ddd;
+  }
+  .result-card.highlight::before { background: var(--orange); }
+  .result-card .rc-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .result-card .rc-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--text);
+    line-height: 1;
+  }
+  .result-card.highlight .rc-value { color: var(--orange); }
+  .result-card .rc-unit {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Materials table */
+  .mat-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .mat-table th {
+    background: var(--orange);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    text-align: left;
+  }
+  .mat-table td {
+    padding: 12px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .mat-table tr:last-child td { border-bottom: none; }
+  .mat-table tr:nth-child(even) td { background: #fdf8f5; }
+  .mat-table td.mono {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .mat-table td.cost { color: var(--orange); font-weight: 600; }
+  .mat-table tfoot td {
+    background: var(--light);
+    font-weight: 700;
+    color: var(--orange);
+    font-size: 14px;
+  }
+
+  .warn-box {
+    background: #FFF3CD;
+    border-left: 3px solid #E8A000;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: #7A5000;
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+
+  /* Welcome */
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 60vh;
+    text-align: center;
+    color: var(--muted);
+  }
+  .welcome-icon { font-size: 64px; margin-bottom: 20px; opacity: 0.4; }
+  .welcome h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--orange);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .welcome p { font-size: 14px; max-width: 320px; line-height: 1.6; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    margin-top: 8px;
+  }
+
+  /* ── MOBILE RESPONSIVE ─────────────────────────── */
+  @media (max-width: 768px) {
+
+    /* Header */
+    .header {
+      padding: 16px 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .header-logo { font-size: 22px; }
+    .header-divider { display: none; }
+    .header-sub { font-size: 10px; }
+
+    /* Layout — stack vertically */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-height: unset;
+    }
+
+    /* Sidebar becomes horizontal scrollable nav at top */
+    .sidebar {
+      height: auto;
+      padding: 12px 16px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+      border-right: none;
+      border-bottom: 2px solid rgba(232,107,46,0.3);
+      white-space: nowrap;
+    }
+    .sidebar-title { display: none; }
+    .sidebar hr, .sidebar div[style*="height:1px"] { display: none; }
+
+    .scope-btn {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      padding: 10px 14px;
+      font-size: 12px;
+      margin-bottom: 0;
+      flex-shrink: 0;
+    }
+
+    /* Content area */
+    .content {
+      padding: 20px 16px;
+      height: auto;
+      overflow-y: visible;
+    }
+
+    /* Panel titles */
+    .panel-title { font-size: 26px; }
+
+    /* Form grids — all single column on mobile */
+    .form-grid,
+    .form-grid.three,
+    .form-grid.full {
+      grid-template-columns: 1fr !important;
+      gap: 12px;
+    }
+
+    /* Fields */
+    .field { padding: 12px 14px; }
+    .field input, .field select { font-size: 16px; } /* prevents zoom on iOS */
+
+    /* Calculate button */
+    .calc-btn {
+      width: 100%;
+      justify-content: center;
+      padding: 16px 20px;
+      font-size: 18px;
+    }
+
+    /* Results grid */
+    .results-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .result-card .rc-value { font-size: 22px; }
+
+    /* Tables — make scrollable */
+    .mat-table {
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      font-size: 12px;
+    }
+    .mat-table th, .mat-table td { padding: 10px 12px; }
+
+    /* Wall system switcher */
+    #wall-fields-ucara .form-grid,
+    #wall-fields-pisa .form-grid,
+    #wall-fields-pisasmooth .form-grid,
+    #wall-fields-lineo .form-grid,
+    #wall-fields-siena .form-grid {
+      grid-template-columns: 1fr !important;
+    }
+
+    /* Labour calculator scope rows */
+    .scope-row-header { display: none; }
+    [id^="scope-row-"] {
+      flex-direction: column !important;
+    }
+    [id^="scope-row-"] > div { width: 100% !important; }
+    [id^="scope-row-"] button.remove-row {
+      width: 100%;
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    /* Labour % display */
+    .labour-pct { font-size: 52px; }
+
+    /* Telegram message */
+    .telegram-msg { font-size: 12px; padding: 16px; }
+    .copy-btn { width: 100%; text-align: center; }
+
+    /* Note box */
+    .note-box { font-size: 11px; }
+
+    /* Welcome panel */
+    .welcome { height: 40vh; }
+    .welcome-icon { font-size: 40px; }
+    .welcome h2 { font-size: 22px; }
+  }
+
+  @media (max-width: 380px) {
+    .results-grid { grid-template-columns: 1fr; }
+    .header-logo { font-size: 18px; }
+  }
+
+  /* Labour Calculator specific styles */
+  .labour-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    line-height: 1;
+    text-align: center;
+    padding: 24px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    transition: all 0.3s;
+  }
+  .labour-pct.green  { background: #E8F5E9; color: #2D6A4F; }
+  .labour-pct.yellow { background: #FFF8E1; color: #E65100; }
+  .labour-pct.red    { background: #FFEBEE; color: #C00000; }
+  .labour-pct .pct-label { font-size: 16px; letter-spacing: 2px; display: block; margin-top: 4px; }
+
+  .scope-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 40px;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .scope-row input, .scope-row select {
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: white;
+    outline: none;
+  }
+  .scope-row input:focus, .scope-row select:focus { border-color: var(--orange); }
+  .remove-row {
+    background: #fee;
+    border: 1px solid #fcc;
+    border-radius: 6px;
+    color: #c00;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 8px;
+    line-height: 1;
+    transition: all 0.2s;
+  }
+  .remove-row:hover { background: #fcc; }
+  .add-scope-btn {
+    background: var(--orangelight);
+    border: 1.5px dashed var(--orange);
+    border-radius: 8px;
+    color: var(--orange);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 20px;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 24px;
+    transition: all 0.2s;
+  }
+  .add-scope-btn:hover { background: var(--orange); color: white; }
+
+  .telegram-msg {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 20px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: #e0e0e0;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .copy-btn {
+    background: var(--orange);
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(232,107,46,0.35);
+  }
+  .copy-btn:hover { background: var(--orange2); transform: translateY(-1px); }
+  .copy-btn.copied { background: #2D6A4F; }
+  .scope-row-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 40px;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .scope-row-header span {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-logo">ACTION <span>HOME</span> SERVICES</div>
+    <div class="header-sub">Material Quantity Calculator</div>
+  </div>
+  <div class="header-divider"></div>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <div style="color:rgba(255,255,255,0.6); font-size:12px; line-height:1.4;">
+      Waste Factor<br>
+      <span style="color:rgba(255,255,255,0.4); font-size:10px;">applied to all materials</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <input type="number" id="global-waste" value="5" min="0" max="30" step="1"
+        style="width:52px; background:rgba(255,255,255,0.1); border:1.5px solid rgba(255,255,255,0.2);
+        border-radius:6px; color:white; font-family:'DM Mono',monospace; font-size:18px;
+        font-weight:600; padding:4px 8px; text-align:center; outline:none;">
+      <span style="color:white; font-size:18px; font-weight:600;">%</span>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-title">Select Scope</div>
+
+    <button class="scope-btn" onclick="showPanel('walkway', this)">
+      <span class="scope-icon">🧱</span> Patio / Walkway Interlock
+    </button>
+    <button class="scope-btn" onclick="showPanel('driveway', this)">
+      <span class="scope-icon">🚗</span> Driveway Interlock
+    </button>
+    <button class="scope-btn" onclick="showPanel('wall', this)">
+      <span class="scope-icon">🪨</span> Retaining Walls
+    </button>
+    <button class="scope-btn" onclick="showPanel('steps', this)">
+      <span class="scope-icon">🪜</span> Block Steps
+    </button>
+    <button class="scope-btn" onclick="showPanel('armourstone', this)">
+      <span class="scope-icon">🏔</span> Armour Stone Wall
+    </button>
+    <button class="scope-btn" onclick="showPanel('concrete', this)">
+      <span class="scope-icon">🏗</span> Concrete Pad
+    </button>
+    <button class="scope-btn" onclick="showPanel('gravel', this)">
+      <span class="scope-icon">💧</span> Gravel Pit (Soakaway)
+    </button>
+    <button class="scope-btn" onclick="showPanel('removal', this)">
+      <span class="scope-icon">🚛</span> Removal / Disposal
+    </button>
+    <div style="height:1px; background:rgba(255,255,255,0.1); margin:16px 0;"></div>
+    <button class="scope-btn" onclick="showPanel('labour', this)" style="background:rgba(232,107,46,0.15); border-color:rgba(232,107,46,0.3);">
+      <span class="scope-icon">💰</span> Labour Calculator
+    </button>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- Welcome -->
+    <div id="panel-welcome" class="calc-panel active">
+      <div class="welcome">
+        <div class="welcome-icon">📐</div>
+        <h2>Select a Scope</h2>
+        <p>Choose a scope from the left to calculate material quantities and costs based on AHS standards.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- PATIO / WALKWAY -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="panel-walkway" class="calc-panel">
+      <div class="panel-header">
+        <div class="panel-title">Patio / Walkway Interlock</div>
+        <div class="panel-subtitle">New base installation — AHS Leanscaper Method</div>
+        <div class="panel-divider"></div>
+      </div>
+      <div class="note-box">
+        📋 <strong>Manual spec:</strong> Excavation 9" (standard new base) or 7" (replacing existing patio), Geotextile, 6" compacted granular base (crusher run or 3/4" clear), 1–1.5" HPB bedding, pavers, polymeric sand, edge restraints.
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Area</label>
+          <input type="number" id="w-area" placeholder="0" min="0">
+          <div class="unit">square feet (sqft)</div>
+        </div>
+        <div class="field">
+          <label>Paver Type</label>
+          <select id="w-paver">
+            <optgroup label="── Beacon Hill ──">
+              <option value="5.89">Beacon Hill 60mm RDM — $5.89/sqft</option>
+              <option value="6.25">Beacon Hill 80mm RDM — $6.25/sqft</option>
+            </optgroup>
+            <optgroup label="── Umbriano ──">
+              <option value="11.35">Umbriano 60mm RDM — $11.35/sqft</option>
+              <option value="14.18">Umbriano 80mm RDM — $14.18/sqft</option>
+            </optgroup>
+            <optgroup label="── Bristol Valley ──">
+              <option value="5.85">Bristol Valley Random 6cm — $5.85/sqft</option>
+              <option value="7.69">Bristol Valley Random 8cm — $7.69/sqft</option>
+            </optgroup>
+            <optgroup label="── Brussels / Granito ──">
+              <option value="4.99">Brussels Block 7cm — $4.99/sqft</option>
+              <option value="6.59">Granito Random 6cm — $6.59/sqft</option>
+              <option value="7.29">Granito Hex 7cm — $7.29/sqft</option>
+              <option value="7.99">Granito Mix 8cm — $7.99/sqft</option>
+            </optgroup>
+            <optgroup label="── Hollandstone / Holland Premier ──">
+              <option value="2.99">Hollandstone 6cm — $2.99/sqft</option>
+              <option value="5.49">Holland Premier 6cm — $5.49/sqft</option>
+            </optgroup>
+            <optgroup label="── Il Campo ──">
+              <option value="7.54">Il Campo 7cm — $7.54/sqft</option>
+              <option value="7.79">Il Campo 8cm 7x14 — $7.79/sqft</option>
+            </optgroup>
+            <optgroup label="── Mattoni / Metro ──">
+              <option value="7.19">Mattoni 7cm — $7.19/sqft</option>
+              <option value="4.84">Metro Random 7cm — $4.84/sqft</option>
+            </optgroup>
+            <optgroup label="── Nordic / Northshore ──">
+              <option value="7.59">Nordic Cobble 6cm — $7.59/sqft</option>
+              <option value="8.49">Northshore 7cm Random + Rectangle — $8.49/sqft</option>
+            </optgroup>
+            <optgroup label="── Promenade ──">
+              <option value="11.19">Promenade Plank 10cm Il Campo Granite Blend — $11.19/sqft</option>
+              <option value="10.09">Promenade Plank 10cm Opal/Steel Grey/Sandstone — $10.09/sqft</option>
+              <option value="11.79">Promenade Plank 10cm Series 3000 Black Granite — $11.79/sqft</option>
+              <option value="10.45">Promenade Ecoterra 4x12 7cm — $10.45/sqft</option>
+            </optgroup>
+            <optgroup label="── Revela ──">
+              <option value="8.99">Revela Paver 8cm Random — $8.99/sqft</option>
+              <option value="11.49">Revela Plank Paver 10cm 4x12 — $11.49/sqft</option>
+            </optgroup>
+            <optgroup label="── Series / Tribeca ──">
+              <option value="8.34">Series 7cm All Sizes and Colours — $8.34/sqft</option>
+              <option value="10.89">Tribeca Cobble 7cm — $10.89/sqft</option>
+            </optgroup>
+            <optgroup label="── Urban ──">
+              <option value="6.99">Urban Random 6cm — $6.99/sqft</option>
+              <option value="6.73">Urban Slabs 6cm 18x24 — $6.73/sqft</option>
+              <option value="7.25">Urban Allure 6cm 18x24 — $7.25/sqft</option>
+            </optgroup>
+            <optgroup label="── Slabs ──">
+              <option value="12.39">Arcana Slab 5cm 24×24 — $12.39/sqft</option>
+              <option value="6.75">Beacon Hill XL Smooth 22×37 — $6.75/sqft</option>
+              <option value="3.99">Metro Slab 6cm 15×30 — $3.99/sqft</option>
+              <option value="7.45">Revela Slab 6cm 21×35 — $7.45/sqft</option>
+              <option value="4.99">Skyline Slab 5cm Light Grey 12×24/24×24 — $4.99/sqft</option>
+              <option value="6.99">Skyline Slab 5cm Opal Blend 12×24/24×24 — $6.99/sqft</option>
+              <option value="10.29">Skyline Slab 5cm Umbriano Grenada White — $10.29/sqft</option>
+              <option value="11.99">Umbriano Slab 6cm 18×36 — $11.99/sqft</option>
+              <option value="6.73">Urban Slabs 6cm 18×24 or 18×36 — $6.73/sqft</option>
+              <option value="8.99">Urban Slabs 10cm 18×36 — $8.99/sqft</option>
+              <option value="7.25">Urban Allure 6cm 18×24 or 18×36 — $7.25/sqft</option>
+            </optgroup>
+            <optgroup label="── Windermere ──">
+              <option value="3.99">Windermere Flagstone/Smooth 7cm — $3.99/sqft</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="field">
+          <label>Base Depth</label>
+          <select id="w-base">
+            <option value="9">9 inches — standard (new base)</option>
+            <option value="7">7 inches — instead of existing patio</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Base Material</label>
+          <select id="w-baseMat">
+            <option value="crusher">Crusher Run ($10.50/yd³)</option>
+            <option value="clear">3/4" Clear Gravel ($30/mt)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Perimeter</label>
+          <input type="number" id="w-perim" placeholder="0" min="0">
+          <div class="unit">linear feet (for edge restraints)</div>
+        </div>
+        <div class="field">
+          <label>Polymeric Sand Coverage</label>
+          <select id="w-polysand">
+            <option value="80">Standard — 1 bag per 80 sqft</option>
+            <option value="60">Dense pattern — 1 bag per 60 sqft</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Border Section -->
+      <div class="section-label" style="color:var(--text); margin-top:4px;">BORDER (Optional)</div>
+      <div class="note-box" style="margin-bottom:16px;">
+        🧱 <strong>Beacon Hill Small Rectangle</strong> — 15" × 7.5" × 2 3/8" — $5.89/sqft. Border sqft is deducted from main paver quantity.
+      </div>
+      <div class="form-grid three">
+        <div class="field">
+          <label>Border Course</label>
+          <select id="w-border-type">
+            <option value="none">No border</option>
+            <option value="sailor">Sailor (7.5" wide)</option>
+            <option value="soldier">Soldier (15" wide)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Border Length</label>
+          <input type="number" id="w-border-len" placeholder="0" min="0">
+          <div class="unit">linear feet</div>
+        </div>
+        <div class="field">
+          <label>Border Stone Price</label>
+          <select id="w-border-price">
+            <option value="5.89">Beacon Hill Small Rectangle — $5.89/sqft</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="calc-btn" onclick="calcWalkway()">⚡ CALCULATE</button>
+      <div id="results-walkway" class="results"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- DRIVEWAY -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="panel-driveway" class="calc-panel">
+      <div class="panel-header">
+        <div class="panel-title">Driveway Interlock</div>
+        <div class="panel-subtitle">New base installation — AHS Leanscaper Method</div>
+        <div class="panel-divider"></div>
+      </div>
+      <div class="note-box">
+        📋 <strong>Manual spec:</strong> Excavation 14" (standard new base) or 12" (replacing existing stones), Geotextile, 10–12" compacted granular base (clear gravel or crusher run), 1–1.5" HPB bedding, pavers minimum 3" thick, polymeric sand, edge restraints.
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Area</label>
+          <input type="number" id="d-area" placeholder="0" min="0">
+          <div class="unit">square feet (sqft)</div>
+        </div>
+        <div class="field">
+          <label>Paver Type</label>
+          <select id="d-paver">
+            <optgroup label="── Beacon Hill ──">
+              <option value="5.89">Beacon Hill 60mm RDM — $5.89/sqft</option>
+              <option value="6.25">Beacon Hill 80mm RDM — $6.25/sqft</option>
+            </optgroup>
+            <optgroup label="── Umbriano ──">
+              <option value="11.35">Umbriano 60mm RDM — $11.35/sqft</option>
+              <option value="14.18">Umbriano 80mm RDM — $14.18/sqft</option>
+            </optgroup>
+            <optgroup label="── Bristol Valley ──">
+              <option value="5.85">Bristol Valley Random 6cm — $5.85/sqft</option>
+              <option value="7.69">Bristol Valley Random 8cm — $7.69/sqft</option>
+            </optgroup>
+            <optgroup label="── Brussels / Granito ──">
+              <option value="4.99">Brussels Block 7cm — $4.99/sqft</option>
+              <option value="6.59">Granito Random 6cm — $6.59/sqft</option>
+              <option value="7.29">Granito Hex 7cm — $7.29/sqft</option>
+              <option value="7.99">Granito Mix 8cm — $7.99/sqft</option>
+            </optgroup>
+            <optgroup label="── Hollandstone / Holland Premier ──">
+              <option value="2.99">Hollandstone 6cm — $2.99/sqft</option>
+              <option value="5.49">Holland Premier 6cm — $5.49/sqft</option>
+            </optgroup>
+            <optgroup label="── Il Campo ──">
+              <option value="7.54">Il Campo 7cm — $7.54/sqft</option>
+              <option value="7.79">Il Campo 8cm 7x14 — $7.79/sqft</option>
+            </optgroup>
+            <optgroup label="── Mattoni / Metro ──">
+              <option value="7.19">Mattoni 7cm — $7.19/sqft</option>
+              <option value="4.84">Metro Random 7cm — $4.84/sqft</option>
+            </optgroup>
+            <optgroup label="── Nordic / Northshore ──">
+              <option value="7.59">Nordic Cobble 6cm — $7.59/sqft</option>
+              <option value="8.49">Northshore 7cm Random + Rectangle — $8.49/sqft</option>
+            </optgroup>
+            <optgroup label="── Promenade ──">
+              <option value="11.19">Promenade Plank 10cm Il Campo Granite Blend — $11.19/sqft</option>
+              <option value="10.09">Promenade Plank 10cm Opal/Steel Grey/Sandstone — $10.09/sqft</option>
+              <option value="11.79">Promenade Plank 10cm Series 3000 Black Granite — $11.79/sqft</option>
+              <option value="10.45">Promenade Ecoterra 4x12 7cm — $10.45/sqft</option>
+            </optgroup>
+            <optgroup label="── Revela ──">
+              <option value="8.99">Revela Paver 8cm Random — $8.99/sqft</option>
+              <option value="11.49">Revela Plank Paver 10cm 4x12 — $11.49/sqft</option>
+            </optgroup>
+            <optgroup label="── Series / Tribeca ──">
+              <option value="8.34">Series 7cm All Sizes and Colours — $8.34/sqft</option>
+              <option value="10.89">Tribeca Cobble 7cm — $10.89/sqft</option>
+            </optgroup>
+            <optgroup label="── Urban ──">
+              <option value="6.99">Urban Random 6cm — $6.99/sqft</option>
+              <option value="6.73">Urban Slabs 6cm 18x24 — $6.73/sqft</option>
+              <option value="7.25">Urban Allure 6cm 18x24 — $7.25/sqft</option>
+            </optgroup>
+            <optgroup label="── Slabs ──">
+              <option value="12.39">Arcana Slab 5cm 24×24 — $12.39/sqft</option>
+              <option value="6.75">Beacon Hill XL Smooth 22×37 — $6.75/sqft</option>
+              <option value="3.99">Metro Slab 6cm 15×30 — $3.99/sqft</option>
+              <option value="7.45">Revela Slab 6cm 21×35 — $7.45/sqft</option>
+              <option value="4.99">Skyline Slab 5cm Light Grey 12×24/24×24 — $4.99/sqft</option>
+              <option value="6.99">Skyline Slab 5cm Opal Blend 12×24/24×24 — $6.99/sqft</option>
+              <option value="10.29">Skyline Slab 5cm Umbriano Grenada White — $10.29/sqft</option>
+              <option value="11.99">Umbriano Slab 6cm 18×36 — $11.99/sqft</option>
+              <option value="6.73">Urban Slabs 6cm 18×24 or 18×36 — $6.73/sqft</option>
+              <option value="8.99">Urban Slabs 10cm 18×36 — $8.99/sqft</option>
+              <option value="7.25">Urban Allure 6cm 18×24 or 18×36 — $7.25/sqft</option>
+            </optgroup>
+            <optgroup label="── Windermere ──">
+              <option value="3.99">Windermere Flagstone/Smooth 7cm — $3.99/sqft</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="field">
+          <label>Base Depth</label>
+          <select id="d-base">
+            <option value="14">14 inches — standard (new base)</option>
+            <option value="12">12 inches — instead of existing stones</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Base Material</label>
+          <select id="d-baseMat">
+            <option value="clear">3/4" Clear Gravel ($30/mt)</option>
+            <option value="crusher">Crusher Run ($10.50/yd³)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Perimeter</label>
+          <input type="number" id="d-perim" placeholder="0" min="0">
+          <div class="unit">linear feet</div>
+        </div>
+        <div class="field">
+          <label>Polymeric Sand Coverage</label>
+          <select id="d-polysand">
+            <option value="80">Standard — 1 bag per 80 sqft</option>
+            <option value="60">Dense — 1 bag per 60 sqft</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Border Section -->
+      <div class="section-label" style="color:var(--text); margin-top:4px;">BORDER (Optional)</div>
+      <div class="note-box" style="margin-bottom:16px;">
+        🧱 <strong>Beacon Hill Small Rectangle</strong> — 15" × 7.5" × 2 3/8" — $5.89/sqft. Border sqft is deducted from main paver quantity.
+      </div>
+      <div class="form-grid three">
+        <div class="field">
+          <label>Border Course</label>
+          <select id="d-border-type">
+            <option value="none">No border</option>
+            <option value="sailor">Sailor (7.5" wide)</option>
+            <option value="soldier">Soldier (15" wide)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Border Length</label>
+          <input type="number" id="d-border-len" placeholder="0" min="0">
+          <div class="unit">linear feet</div>
+        </div>
+        <div class="field">
+          <label>Border Stone Price</label>
+          <select id="d-border-price">
+            <option value="5.89">Beacon Hill Small Rectangle — $5.89/sqft</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="calc-btn" onclick="calcDriveway()">⚡ CALCULATE</button>
+      <div id="results-driveway" class="results"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- U-CARA / PISA / LINEO WALL -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="panel-wall" class="calc-panel">
+      <div class="panel-header">
+        <div class="panel-title">Retaining Wall</div>
+        <div class="panel-subtitle">U-Cara • Pisa • Pisa Smooth • Lineo Dimensional Stone</div>
+        <div class="panel-divider"></div>
+      </div>
+
+      <!-- Wall System Selector -->
+      <div class="form-grid full" style="margin-bottom:8px;">
+        <div class="field">
+          <label>Wall System</label>
+          <select id="wall-system" onchange="switchWallSystem()">
+            <option value="ucara">U-Cara (Sure Track™ backer + fascia)</option>
+            <option value="pisa">Pisa Standard / Tapered</option>
+            <option value="pisasmooth">Pisa Smooth</option>
+            <option value="lineo">Lineo Dimensional Stone</option>
+            <option value="siena">Sienastone SM</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- U-CARA fields -->
+      <div id="wall-fields-ucara">
+        <div class="note-box">📋 <strong>U-Cara:</strong> Backer blocks (7" each), fascia panels (19"×6"), clear gravel drainage, weeping tile, coping.</div>
+        <div class="form-grid">
+          <div class="field"><label>Wall Length</label><input type="number" id="wall-len" placeholder="0" min="0"><div class="unit">linear feet</div></div>
+          <div class="field"><label>Number of Courses</label><input type="number" id="wall-courses" placeholder="2" min="1" max="10"><div class="unit">incl. buried course</div></div>
+          <div class="field"><label>Fascia Panels</label>
+            <select id="wall-fascia">
+              <option value="1">Yes — exposed face</option>
+              <option value="0">No — hidden/structural only</option>
+            </select>
+          </div>
+          <div class="field"><label>Number of Corners</label><input type="number" id="wall-corners" placeholder="0" min="0"><div class="unit">90° corners</div></div>
+          <div class="field"><label>Coping Type</label>
+            <select id="wall-coping">
+              <option value="none">No coping</option>
+              <option value="11.50|1.583">Universal Coping — $11.50/pc (19")</option>
+              <option value="48.99|2.0">Beacon Hill Coping — $48.99/pc (14x24")</option>
+              <option value="51.60|2.0">Umbriano Coping — $51.60/pc (14x24")</option>
+              <option value="99.75|2.958">Urban Line Coping — $99.75/pc (19x35.5")</option>
+            </select>
+          </div>
+          <div class="field"><label>Geogrid Required?</label>
+            <select id="wall-geogrid">
+              <option value="0">No (under 3 courses)</option>
+              <option value="1">Yes (3+ courses)</option>
+            </select>
+          </div>
+          <div class="field"><label>Stones Delivery</label>
+            <select id="wall-delivery">
+              <option value="235">Yes — $235</option>
+              <option value="0">No (combined)</option>
+            </select>
+          </div>
+          <div class="field"><label>Concrete Base (5")</label>
+            <select id="wall-concrete-base">
+              <option value="0">No</option>
+              <option value="1">Yes — recommended 4+ courses</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- PISA fields -->
+      <div id="wall-fields-pisa" style="display:none;">
+        <div class="note-box">📋 <strong>Pisa Standard/Tapered:</strong> Block 5 7/8"H × 7 7/8"L × 11 7/8"D — $5.49/pc. Corner — $11.89/pc. Coping 12×24" — $12.39/pc. Priced per piece.</div>
+        <div class="form-grid">
+          <div class="field"><label>Wall Length</label><input type="number" id="pisa-len" placeholder="0" min="0"><div class="unit">linear feet</div></div>
+          <div class="field"><label>Number of Courses</label><input type="number" id="pisa-courses" placeholder="3" min="1"><div class="unit">visible courses</div></div>
+          <div class="field"><label>Corner Pieces</label><input type="number" id="pisa-corners" placeholder="0" min="0"><div class="unit">number of corner pieces</div></div>
+          <div class="field"><label>Coping (12×24")</label>
+            <select id="pisa-coping">
+              <option value="1">Yes — Pisa Coping $12.39/pc (24")</option>
+              <option value="0">No coping</option>
+            </select>
+          </div>
+          <div class="field"><label>Geogrid Required?</label>
+            <select id="pisa-geogrid">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="field"><label>Stones Delivery</label>
+            <select id="pisa-delivery">
+              <option value="235">Yes — $235</option>
+              <option value="0">No (combined)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- PISA SMOOTH fields -->
+      <div id="wall-fields-pisasmooth" style="display:none;">
+        <div class="note-box">📋 <strong>Pisa Smooth:</strong> Standard 21 3/4"L × 3 3/8"H × 10 7/8"D — $10.29/pc. Corner/Jumper — $10.29/pc. Jumper (double height) — $20.49/pc. Pillar — $12.99/pc. Coping — $13.39/pc (21 3/4" long).</div>
+        <div class="form-grid">
+          <div class="field"><label>Wall Length</label><input type="number" id="pisasmooth-len" placeholder="0" min="0"><div class="unit">linear feet</div></div>
+          <div class="field"><label>Number of Courses</label><input type="number" id="pisasmooth-courses" placeholder="3" min="1"><div class="unit">visible courses</div></div>
+          <div class="field"><label>Corner/Standard Pieces</label><input type="number" id="pisasmooth-corners" placeholder="0" min="0"><div class="unit">corner pieces needed</div></div>
+          <div class="field"><label>Jumper Pieces</label><input type="number" id="pisasmooth-jumpers" placeholder="0" min="0"><div class="unit">double-height accent pieces</div></div>
+          <div class="field"><label>Pillar Pieces</label><input type="number" id="pisasmooth-pillars" placeholder="0" min="0"><div class="unit">pillar units</div></div>
+          <div class="field"><label>Coping</label>
+            <select id="pisasmooth-coping">
+              <option value="1">Yes — Pisa Smooth Coping $13.39/pc (21 3/4")</option>
+              <option value="0">No coping</option>
+            </select>
+          </div>
+          <div class="field"><label>Stones Delivery</label>
+            <select id="pisasmooth-delivery">
+              <option value="235">Yes — $235</option>
+              <option value="0">No (combined)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- LINEO fields -->
+      <div id="wall-fields-lineo" style="display:none;">
+        <div class="note-box">📋 <strong>Lineo Dimensional Stone:</strong> Sold by face sqft (random bundle: XL 24", Large 20", Rectangle 16", Small 12"). Random Wall — $16.99/fc ft. Graphite — $19.95/fc ft. Pillar/Corner — $7.39/pc each. Graphite Pillar — $8.59/pc each.</div>
+        <div class="form-grid">
+          <div class="field"><label>Wall Length</label><input type="number" id="lineo-len" placeholder="0" min="0"><div class="unit">linear feet</div></div>
+          <div class="field"><label>Wall Height</label><input type="number" id="lineo-height" placeholder="2" min="0.5" step="0.5"><div class="unit">feet (each course = 8")</div></div>
+          <div class="field"><label>Stone Type</label>
+            <select id="lineo-type">
+              <option value="16.99">Lineo Random Wall — $16.99/fc ft</option>
+              <option value="19.95">Lineo Random Wall Graphite — $19.95/fc ft</option>
+            </select>
+          </div>
+          <div class="field"><label>Pillar/Corner Units</label><input type="number" id="lineo-corners" placeholder="0" min="0"><div class="unit">number of pillar/corner pieces</div></div>
+          <div class="field"><label>Pillar Type</label>
+            <select id="lineo-corner-type">
+              <option value="7.39">Lineo Pillar/Corner — $7.39/pc</option>
+              <option value="8.59">Lineo Pillar/Corner Graphite — $8.59/pc</option>
+            </select>
+          </div>
+          <div class="field"><label>Stones Delivery</label>
+            <select id="lineo-delivery">
+              <option value="235">Yes — $235</option>
+              <option value="0">No (combined)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIENASTONE SM fields -->
+      <div id="wall-fields-siena" style="display:none;">
+        <div class="note-box">📋 <strong>Sienastone SM:</strong> Large module machine-placed system (380–500 lbs/unit). Standard 39 3/8"L × 7 3/8"H — $46.00/pc. Corner — $65.00/pc. Coping 39 3/8" — $48.00/pc. Close End Coping 47 1/4" — $48.00/pc. Requires excavator with clamp.</div>
+        <div class="form-grid">
+          <div class="field"><label>Wall Length</label><input type="number" id="siena-len" placeholder="0" min="0"><div class="unit">linear feet</div></div>
+          <div class="field"><label>Number of Courses</label><input type="number" id="siena-courses" placeholder="3" min="1"><div class="unit">visible courses</div></div>
+          <div class="field"><label>Corner Pieces</label><input type="number" id="siena-corners" placeholder="0" min="0"><div class="unit">number of corner pieces</div></div>
+          <div class="field"><label>Coping</label>
+            <select id="siena-coping">
+              <option value="none">No coping</option>
+              <option value="std">Yes — Standard Coping $48.00/pc (39 3/8")</option>
+              <option value="closeend">Yes — Close End Coping $48.00/pc (47 1/4")</option>
+            </select>
+          </div>
+          <div class="field"><label>Geogrid Required?</label>
+            <select id="siena-geogrid">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="field"><label>Stones Delivery</label>
+            <select id="siena-delivery">
+              <option value="235">Yes — $235</option>
+              <option value="0">No (combined)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button class="calc-btn" onclick="calcWall()">⚡ CALCULATE</button>
+      <div id="results-wall" class="results"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- U-CARA STEPS -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="panel-steps" class="calc-panel">
+      <div class="panel-header">
+        <div class="panel-title">U-Cara Steps</div>
+        <div class="panel-subtitle">Sure Track™ backer blocks + fascia panels</div>
+        <div class="panel-divider"></div>
+      </div>
+      <div class="note-box">
+        📋 <strong>Manual spec:</strong> Excavation, geotextile, 6–8" granular base, HPB bedding, U-Cara backer blocks (2 courses per step), fascia panels, universal coping, concrete adhesive.
+      </div>
+      <div class="form-grid three">
+        <div class="field">
+          <label>Number of Steps</label>
+          <input type="number" id="st-steps" placeholder="2" min="1">
+          <div class="unit">risers</div>
+        </div>
+        <div class="field">
+          <label>Step Width</label>
+          <input type="number" id="st-width" placeholder="3" min="1">
+          <div class="unit">linear feet</div>
+        </div>
+        <div class="field">
+          <label>Number of Corners</label>
+          <input type="number" id="st-corners" placeholder="4" min="0">
+          <div class="unit">exposed corners</div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Stones Delivery</label>
+          <select id="st-delivery">
+            <option value="0">No (combined with other scope)</option>
+            <option value="235">Yes — $235</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Coping Type</label>
+          <select id="st-coping">
+            <option value="11.50|1.583">Universal Coping — $11.50/pc (19")</option>
+            <option value="48.99|2.0">Beacon Hill Coping — $48.99/pc (14x24")</option>
+            <option value="51.60|2.0">Umbriano Coping — $51.60/pc (14x24")</option>
+            <option value="99.75|2.958">Urban Line Coping — $99.75/pc (19x35.5")</option>
+            <option value="none">No coping</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Geogrid Required?</label>
+          <select id="st-geogrid">
+            <option value="0">No (under 4 steps)</option>
+            <option value="1">Yes (4+ steps)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Concrete Base (5")</label>
+          <select id="st-concrete-base">
+            <option value="0">No — not required</option>
+            <option value="1">Yes — PM recommended for 4+ steps</option>
+          </select>
+        </div>
+      </div>
+      <button class="calc-btn" onclick="calcSteps()">⚡ CALCULATE</button>
+      <div id="results-steps" class="results"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- ARMOUR STONE -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="panel-armourstone" class="calc-panel">
+      <div class="panel-header">
+        <div class="panel-title">Armour Stone Wall</div>
+        <div class="panel-subtitle">Structural / decorative — drainage critical</div>
+        <div class="panel-divider"></div>
+      </div>
+      <div class="note-box">
+        📋 <strong>Manual spec:</strong> Excavation 10–14", Geotextile, 6–8" clear gravel base, armour stone (8' long × 18" high per tonne), weeping tile behind first course, clear gravel drainage (min 12" behind wall). Delivery fee: $1,900 per load (under 40 tonnes).
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Wall Length</label>
+          <input type="number" id="as-len" placeholder="0" min="0">
+          <div class="unit">linear feet</div>
+        </div>
+        <div class="field">
+          <label>Wall Height</label>
+          <select id="as-height">
+            <option value="1">1 course (~18")</option>
+            <option value="2">2 courses (~36")</option>
+            <option value="3">3 courses (~54")</option>
+          </select>
+        </div>
+      </div>
+      <button class="calc-btn" onclick="calcArmour()">⚡ CALCULATE</button>
+      <div id="results-armourstone" class="results"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- CONCRETE PAD -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="panel-concrete" class="calc-panel">
+      <div class="panel-header">
+        <div class="panel-title">Concrete Pad</div>
+        <div class="panel-subtitle">Garage aprons • Equipment pads • Shed bases • General slabs</div>
+        <div class="panel-divider"></div>
+      </div>
+      <div class="note-box">
+        📋 <strong>Manual spec:</strong> Excavation 8–12", Geotextile, 4–8" compacted granular base (crusher run), forms, reinforcement (wire mesh or rebar), 32 MPa air-entrained concrete, finish, cure.
+      </div>
+      <div class="form-grid three">
+        <div class="field">
+          <label>Area</label>
+          <input type="number" id="cp-area" placeholder="0" min="0">
+          <div class="unit">square feet</div>
+        </div>
+        <div class="field">
+          <label>Slab Thickness</label>
+          <select id="cp-thick">
+            <option value="4">4 inches (standard)</option>
+            <option value="5">5 inches (garage)</option>
+            <option value="6">6 inches (heavy load)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Base Depth</label>
+          <select id="cp-base">
+            <option value="4">4 inches (light loads)</option>
+            <option value="6">6 inches (standard)</option>
+            <option value="8">8 inches (garage / heavy)</option>
+          </select>
+        </div>
+      </div>
+      <button class="calc-btn" onclick="calcConcrete()">⚡ CALCULATE</button>
+      <div id="results-concrete" class="results"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- GRAVEL PIT -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="panel-gravel" class="calc-panel">
+      <div class="panel-header">
+        <div class="panel-title">Gravel Pit (Soakaway)</div>
+        <div class="panel-subtitle">AHS standard drainage method — 3/4" clear gravel + geotextile wrap</div>
+        <div class="panel-divider"></div>
+      </div>
+      <div class="note-box">
+        📋 <strong>AHS Standard:</strong> Excavate 4×4×4ft, line all walls + bottom with geotextile fabric, fill with 3/4" clear gravel, connect weeping tile/pipes, fold fabric over top, backfill.
+      </div>
+      <div class="form-grid three">
+        <div class="field">
+          <label>Pit Length</label>
+          <input type="number" id="gp-len" placeholder="4" min="1">
+          <div class="unit">feet</div>
+        </div>
+        <div class="field">
+          <label>Pit Width</label>
+          <input type="number" id="gp-wid" placeholder="4" min="1">
+          <div class="unit">feet</div>
+        </div>
+        <div class="field">
+          <label>Pit Depth</label>
+          <input type="number" id="gp-dep" placeholder="4" min="1">
+          <div class="unit">feet</div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Weeping Tile Connected?</label>
+          <select id="gp-wt">
+            <option value="0">No</option>
+            <option value="1">Yes — add weeping tile</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Weeping Tile Length</label>
+          <input type="number" id="gp-wtlen" placeholder="0" min="0">
+          <div class="unit">linear feet</div>
+        </div>
+      </div>
+      <button class="calc-btn" onclick="calcGravel()">⚡ CALCULATE</button>
+      <div id="results-gravel" class="results"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- REMOVAL -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="panel-removal" class="calc-panel">
+      <div class="panel-header">
+        <div class="panel-title">Removal / Disposal</div>
+        <div class="panel-subtitle">Dirt, concrete, debris — bin or triaxel</div>
+        <div class="panel-divider"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Total Area to Excavate</label>
+          <input type="number" id="rm-area" placeholder="0" min="0">
+          <div class="unit">square feet</div>
+        </div>
+        <div class="field">
+          <label>Excavation Depth</label>
+          <input type="number" id="rm-depth" placeholder="0" min="0">
+          <div class="unit">inches</div>
+        </div>
+        <div class="field">
+          <label>Material Type</label>
+          <select id="rm-type">
+            <option value="dirt">Dirt / soil</option>
+            <option value="concrete">Concrete</option>
+            <option value="mixed">Mixed (concrete + dirt)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Removal Method</label>
+          <select id="rm-method">
+            <option value="bin">Bin removal</option>
+            <option value="triaxel">Triaxel ($550/load)</option>
+          </select>
+        </div>
+      </div>
+      <button class="calc-btn" onclick="calcRemoval()">⚡ CALCULATE</button>
+      <div id="results-removal" class="results"></div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- LABOUR CALCULATOR PANEL -->
+  <div id="panel-labour" class="calc-panel">
+    <div class="panel-header">
+      <div class="panel-title">Labour Calculator</div>
+      <div class="panel-subtitle">Purchase Order Message Generator</div>
+      <div class="panel-divider"></div>
+    </div>
+
+    <!-- PDF Upload Section -->
+    <div style="background: linear-gradient(135deg, #1a1a1a, #2a1a0a); border-radius:12px; padding:24px; margin-bottom:28px;">
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px; color:var(--orange); margin-bottom:8px;">📄 UPLOAD CONTRACT PDF</div>
+      <div style="font-size:12px; color:rgba(255,255,255,0.6); margin-bottom:16px; line-height:1.6;">Upload your SumoQuote PDF — Claude will automatically extract the address, PO number, scope items, and revenue. You only need to select the crew and enter days.</div>
+      <div id="pdf-drop-zone"
+        onclick="document.getElementById('pdf-upload-input').click()"
+        ondragover="event.preventDefault(); this.style.borderColor='var(--orange)'"
+        ondragleave="this.style.borderColor='rgba(232,107,46,0.4)'"
+        ondrop="handlePdfDrop(event)"
+        style="border:2px dashed rgba(232,107,46,0.4); border-radius:10px; padding:32px; text-align:center; cursor:pointer; transition:all 0.2s;">
+        <div style="font-size:32px; margin-bottom:8px;">📁</div>
+        <div style="color:rgba(255,255,255,0.8); font-size:14px; font-weight:600;">Tap to upload PDF</div>
+        <div style="color:rgba(255,255,255,0.4); font-size:12px; margin-top:4px;">or drag and drop</div>
+      </div>
+      <input type="file" id="pdf-upload-input" accept=".pdf" style="display:none" onchange="handlePdfUpload(event)">
+
+      <!-- Processing state -->
+      <div id="pdf-processing" style="display:none; text-align:center; padding:16px; color:rgba(255,255,255,0.7); font-size:13px;">
+        <div style="font-size:24px; margin-bottom:8px; animation: spin 1s linear infinite; display:inline-block;">⚙️</div>
+        <div id="pdf-status">Reading contract...</div>
+      </div>
+
+      <!-- Result preview -->
+      <div id="pdf-result" style="display:none; margin-top:16px; background:rgba(255,255,255,0.05); border-radius:8px; padding:16px;">
+        <div style="font-size:11px; font-weight:700; letter-spacing:2px; color:var(--orange); margin-bottom:12px;">✅ CONTRACT EXTRACTED</div>
+        <div id="pdf-preview" style="font-size:13px; color:rgba(255,255,255,0.8); line-height:1.8;"></div>
+        <button onclick="applyPdfData(this)"
+          style="margin-top:14px; background:var(--orange); color:white; border:none; padding:12px 24px; border-radius:8px; font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:2px; cursor:pointer; width:100%;">
+          ⚡ FILL FORM WITH THIS DATA
+        </button>
+      </div>
+
+      <!-- Error state -->
+      <div id="pdf-error" style="display:none; margin-top:12px; background:rgba(192,0,0,0.2); border-radius:8px; padding:12px; font-size:12px; color:#ffaaaa;"></div>
+    </div>
+
+    <style>
+      @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+
+    <!-- Job Info -->
+    <div class="section-label">Job Information</div>
+    <div class="form-grid three" style="margin-bottom:16px;">
+      <div class="field">
+        <label>Crew</label>
+        <select id="lab-crew" onchange="handleCrewSelect()">
+          <option value="">Select crew...</option>
+          <option value="Johnathan|2102">Johnathan #2102</option>
+          <option value="Chan|1110">Chan #1110</option>
+          <option value="Maks Gramm|1115">Maks Gramm #1115</option>
+          <option value="Alterra|2101">Alterra #2101</option>
+          <option value="Jay|1105">Jay #1105</option>
+          <option value="Pham|1117">Pham #1117</option>
+          <option value="Vitalii|2122">Vitalii #2122</option>
+          <option value="Kike|1102">Kike #1102</option>
+          <option value="Ecopro|2100">Ecopro #2100</option>
+          <option value="Mousa|1112">Mousa #1112</option>
+          <option value="Taras|2107">Taras #2107</option>
+          <option value="Adrian|1202">Adrian #1202</option>
+          <option value="Duke|1118">Duke #1118</option>
+          <option value="custom">+ Add crew manually</option>
+        </select>
+        <div id="crew-manual" style="display:none; margin-top:8px;">
+          <input type="text" id="lab-crew-name-manual" placeholder="Crew name"
+            style="width:100%; padding:6px 0; border:none; border-bottom:1.5px solid var(--border); outline:none; font-family:'DM Sans',sans-serif; font-size:14px; background:transparent; margin-bottom:6px;">
+          <input type="text" id="lab-crew-id-manual" placeholder="Crew ID (e.g. 1234)"
+            style="width:100%; padding:6px 0; border:none; border-bottom:1.5px solid var(--border); outline:none; font-family:'DM Mono',monospace; font-size:14px; background:transparent;">
+        </div>
+      </div>
+      <div class="field">
+        <label>PO Number</label>
+        <input type="text" id="lab-po" placeholder="e.g. 3004976">
+      </div>
+      <div class="field">
+        <label>Job Address</label>
+        <input type="text" id="lab-address" placeholder="e.g. 77 Pitt Ave">
+      </div>
+    </div>
+
+    <!-- Scope List -->
+    <div class="section-label">Scope of Work</div>
+    <div class="note-box">Add each scope as a line item. These print exactly in the Telegram message.</div>
+    <div id="scope-rows"></div>
+    <button class="add-scope-btn" onclick="addScopeRow()">+ Add Scope Line</button>
+
+    <!-- Days & Crew at bottom -->
+    <div class="section-label">Crew & Schedule</div>
+    <div class="form-grid three" style="margin-bottom:16px;">
+      <div class="field">
+        <label>Number of Days</label>
+        <input type="number" id="lab-days" placeholder="0" min="0" step="0.5" oninput="updateLabourPreview()">
+        <div class="unit">total job days</div>
+      </div>
+      <div class="field">
+        <label>Crew Size</label>
+        <select id="lab-crew-size" onchange="updateLabourPreview()">
+          <option value="2">2 guys — $750/day</option>
+          <option value="3" selected>3 guys — $1,050/day</option>
+          <option value="4">4 guys — $1,300/day</option>
+          <option value="5">5 guys — $1,550/day</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Auto-Calculated Salary</label>
+        <input type="text" id="lab-auto-salary" readonly placeholder="—"
+          style="color:var(--orange); font-weight:700; background:transparent;">
+        <div class="unit">days × crew rate</div>
+      </div>
+    </div>
+
+    <!-- Financial -->
+    <div class="section-label">Financial</div>
+    <div class="form-grid three" style="margin-bottom:16px;">
+      <div class="field">
+        <label>Total Job Revenue (RM)</label>
+        <input type="number" id="lab-revenue" placeholder="0" min="0" oninput="updateLabourPreview()">
+        <div class="unit">$ total quote value</div>
+      </div>
+      <div class="field">
+        <label>Salary (manual override)</label>
+        <input type="number" id="lab-salary" placeholder="0" min="0" oninput="updateLabourPreview()">
+        <div class="unit">leave 0 to use auto-calc</div>
+      </div>
+      <div class="field">
+        <label>Labour Budget (17%)</label>
+        <input type="text" id="lab-budget" placeholder="—" readonly
+          style="color:var(--orange); font-weight:700; background:transparent;">
+        <div class="unit">max recommended</div>
+      </div>
+    </div>
+    <div class="form-grid full" style="margin-bottom:16px;">
+      <div class="field">
+        <label>Material Provided By</label>
+        <select id="lab-material-by" onchange="updateLabourPreview()">
+          <option value="ahs">AHS — max labour 17%</option>
+          <option value="crew">Crew — max labour 50%</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Labour % Preview -->
+    <div id="labour-pct-display" class="labour-pct green" style="display:none;">
+      <span id="labour-pct-number">0%</span>
+      <span class="pct-label" id="labour-pct-label">OF REVENUE — ON TARGET</span>
+    </div>
+
+    <!-- Override Note -->
+    <div class="form-grid full" style="margin-bottom:24px;">
+      <div class="field">
+        <label>Note (optional — explain if over 17%)</label>
+        <input type="text" id="lab-note" placeholder="e.g. High hand labour, minimal materials">
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="generateLabourMessage()">⚡ GENERATE TELEGRAM MESSAGE</button>
+
+    <!-- Output -->
+    <div id="labour-output" style="display:none;">
+      <div class="results-title">📱 TELEGRAM MESSAGE — COPY & SEND TO SIMON</div>
+      <div class="telegram-msg" id="telegram-text"></div>
+      <button class="copy-btn" id="copy-btn" onclick="copyTelegram()">📋 COPY MESSAGE</button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ── Prices — verified against Mr. BIN invoice #ESTB12154 Apr 17 2026 ──
+const P = {
+  crusherRun:      10.50,  // per yd3
+  clearGravel:     30.00,  // per mt
+  hpb:             27.00,  // per mt
+  geotextile:      0.075,  // per sqft
+  geogrid:         0.50,   // per sqft
+  polysand:        23.99,  // per bag (~70 sqft coverage)
+  brickstopper:    6.55,   // per 8ft piece
+  spike:           0.35,   // per spike
+
+  // U-Cara — piece-based pricing (verified Apr 2026)
+  ucaraBackerPc:   5.80,   // per PIECE (7" long = 0.583ft per piece)
+  ucaraBackerLen:  0.583,  // ft per backer piece
+  ucaraFaceSqft:   8.58,   // per sqft (panel 19" long × 6" high = 0.792 sqft)
+  ucaraFacePcLen:  1.583,  // ft per fascia panel length
+  ucaraFacePcH:    0.5,    // ft per fascia panel height (6")
+  ucaraCornerSqft: 9.18,   // per sqft (same dimensions as fascia)
+  coping:          11.50,  // per piece (19" long = 1.583ft)
+  copingPcLen:     1.583,  // ft per coping piece
+
+  palletDeposit:   40.00,  // refundable per pallet
+  weepingTile:     0.70,   // per lnft
+  armourStone:     85.00,  // per tonne
+  armourDel:       1900.00,// per load up to 40t (Cut Above Natural Stone)
+  stonesDelivery:  235.00, // per delivery Mr.BIN (verified Apr 2026)
+  binDirt:         400.00,
+  binConcrete:     350.00,
+  triaxel:         550.00,
+
+  // Paver prices — verified Apr 2026
+  beaconHill60:    5.89,   // per sqft (updated from $5.14)
+  beaconHill80:    6.25,   // per sqft (confirm with Mr.BIN)
+  umbriano60:      11.35,  // per sqft
+  umbriano80:      14.18,  // per sqft
+
+  // conversion factors
+  crusherDensity:  1.45,   // tonnes per yd3
+  clearDensity:    1.60,   // tonnes per yd3
+  compaction:      1.30,   // 30% compaction factor for base materials
+};
+
+// ── Helpers ─────────────────────────────────────────────────────
+const cf2yd3  = cf => cf / 27;
+const yd32mt  = (yd3, d) => yd3 * d;
+const round2  = n => Math.round(n * 100) / 100;
+const fmt     = n => n.toLocaleString('en-CA', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+function showPanel(id, btn) {
+  document.querySelectorAll('.calc-panel').forEach(p => {
+    p.classList.remove('active');
+    p.style.display = '';
+  });
+  document.querySelectorAll('.scope-btn').forEach(b => b.classList.remove('active'));
+  const panel = document.getElementById('panel-' + id);
+  if (panel) {
+    panel.classList.add('active');
+    panel.style.display = '';
+  }
+  if (btn) btn.classList.add('active');
+  const content = document.querySelector('.content');
+  if (content) content.scrollTop = 0;
+}
+
+function renderResults(containerId, cards, rows, warnings=[]) {
+  const el = document.getElementById(containerId);
+  let cardsHTML = cards.map(c => `
+    <div class="result-card ${c.highlight?'highlight':''}">
+      <div class="rc-label">${c.label}</div>
+      <div class="rc-value">${c.value}</div>
+      <div class="rc-unit">${c.unit}</div>
+    </div>`).join('');
+
+  let tableHTML = `
+    <table class="mat-table">
+      <thead><tr><th>Material</th><th>Quantity</th><th>Unit</th><th>Unit Price</th><th>Cost</th></tr></thead>
+      <tbody>
+        ${rows.map((r,i) => `<tr>
+          <td>${r.name}</td>
+          <td class="mono">${r.qty}</td>
+          <td>${r.unit}</td>
+          <td class="mono">$${fmt(r.price)}</td>
+          <td class="mono cost">$${fmt(r.cost)}</td>
+        </tr>`).join('')}
+      </tbody>
+      <tfoot><tr>
+        <td colspan="4"><strong>TOTAL MATERIAL COST</strong></td>
+        <td class="mono"><strong>$${fmt(rows.reduce((s,r)=>s+r.cost,0))}</strong></td>
+      </tr></tfoot>
+    </table>`;
+
+  let warningsHTML = warnings.map(w => `<div class="warn-box">⚠️ ${w}</div>`).join('');
+
+  el.innerHTML = `
+    <div class="results-title">📦 QUANTITY & COST BREAKDOWN</div>
+    <div class="results-grid">${cardsHTML}</div>
+    ${tableHTML}
+    ${warningsHTML}`;
+  el.classList.add('show');
+}
+
+// ── Waste factor — reads global input ───────────────────────────
+function getWaste() {
+  const v = parseFloat(document.getElementById('global-waste').value);
+  return 1 + (isNaN(v) ? 5 : Math.min(Math.max(v, 0), 30)) / 100;
+}
+
+// ── DISPOSAL HELPER ─────────────────────────────────────────────
+// Returns {label, loads, cost} based on mt of dirt
+// Up to 7mt = bin, over 7mt = triaxel @ $550/load
+function calcDisposal(excMt) {
+  if (excMt <= 0) return {label:'No disposal', loads:0, cost:0, method:'none'};
+  if (excMt > 7) {
+    const loads = Math.ceil(excMt / 18);
+    return {label:`Triaxel Removal (${loads} load${loads>1?'s':''} × 18mt)`, loads, cost:loads * P.triaxel, method:'triaxel'};
+  }
+  // Bin pricing from price list
+  let cost;
+  if      (excMt <= 1) cost = 225;
+  else if (excMt <= 2) cost = 250;
+  else if (excMt <= 3) cost = 275;
+  else if (excMt <= 4) cost = 300;
+  else if (excMt <= 5) cost = 325;
+  else if (excMt <= 6) cost = 350;
+  else                 cost = 400;
+  return {label:`Bin Removal (8yd — ${excMt}mt)`, loads:1, cost, method:'bin'};
+}
+
+// ── WALKWAY / PATIO ─────────────────────────────────────────────
+function calcWalkway() {
+  const area    = parseFloat(document.getElementById('w-area').value) || 0;
+  const paver   = parseFloat(document.getElementById('w-paver').value);
+  const excIn   = parseFloat(document.getElementById('w-base').value); // total excavation depth (e.g. 9")
+  const baseIn  = 5; // AHS standard: 5" clear gravel/crusher base always
+  const baseMat = document.getElementById('w-baseMat').value;
+  const perim   = parseFloat(document.getElementById('w-perim').value) || Math.sqrt(area)*4;
+  const psPerBag= parseFloat(document.getElementById('w-polysand').value);
+
+  if (!area) return alert('Please enter area in sqft');
+
+  // Base quantities — 5" base, correct density per material
+  const baseCF   = area * (baseIn/12);
+  const baseYd3  = round2(cf2yd3(baseCF));
+  const baseDens = baseMat === 'crusher' ? P.crusherDensity : P.clearDensity;
+  const baseMt   = round2(yd32mt(baseYd3, baseDens));
+
+  // HPB 1" — density 1.5 t/yd³
+  const hpbCF   = area * (1/12);
+  const hpbYd3  = round2(cf2yd3(hpbCF));
+  const hpbMt   = round2(yd32mt(hpbYd3, 1.5));
+
+  // Geotextile — minimum 10% overlap
+  const geoSqft = round2(area * Math.max(getWaste(), 1.10));
+
+  // Pavers — apply waste factor
+  const paverSqft = round2(area * getWaste());
+
+  // Poly sand
+  const psBags = Math.ceil(area / psPerBag);
+
+  // Edge restraints
+  const bsLen   = 8;
+  const bsPcs   = Math.ceil(perim / bsLen);
+  const spikes  = bsPcs * 4;
+
+  // Dirt removal — NET dirt out = total excavation minus base and HPB going back in
+  const excCF    = area * (excIn/12);
+  const excNetCF = excCF - baseCF - hpbCF;
+  const excMt    = round2(yd32mt(cf2yd3(excNetCF), 1.4));
+  const disposal = calcDisposal(excMt);
+
+  // Border — Beacon Hill Small Rectangle 15" × 7.5"
+  // Sailor: 7.5" wide (0.625ft), 1 piece per 15" (1.25ft)
+  // Soldier: 15" wide (1.25ft), 1 piece per 7.5" (0.625ft)
+  const borderType  = document.getElementById('w-border-type').value;
+  const borderLen   = parseFloat(document.getElementById('w-border-len').value) || 0;
+  const borderPrice = parseFloat(document.getElementById('w-border-price').value);
+  const hasBorder   = borderType !== 'none' && borderLen > 0;
+  const borderWidth = borderType === 'soldier' ? 1.25 : 0.625; // ft
+  const borderPcLen = borderType === 'soldier' ? 0.625 : 1.25; // ft per piece
+  const borderSqft  = hasBorder ? round2(borderLen * borderWidth * getWaste()) : 0;
+  const borderPcs   = hasBorder ? Math.ceil(borderLen / borderPcLen) : 0;
+  const borderCost  = round2(borderSqft * borderPrice);
+
+  // Deduct border sqft from main pavers
+  const netPaverSqft = hasBorder ? round2(Math.max(0, paverSqft - borderSqft)) : paverSqft;
+  const paverCost   = round2(netPaverSqft * paver);
+  const baseCost    = baseMat === 'crusher' ? round2(baseYd3 * P.crusherRun) : round2(baseMt * P.clearGravel);
+  const hpbCost     = round2(hpbMt * P.hpb);
+  const geoCost     = round2(geoSqft * P.geotextile);
+  const psCost      = round2(psBags * P.polysand);
+  const bsCost      = round2(bsPcs * P.brickstopper);
+  const spikeCost   = round2(spikes * P.spike);
+  const delCost     = P.stonesDelivery;
+  const total       = paverCost+borderCost+baseCost+hpbCost+geoCost+psCost+bsCost+spikeCost+delCost+disposal.cost;
+
+  const rows = [
+    {name:`Main Pavers — ${Math.round((getWaste()-1)*100)}% waste (after border deduction)`, qty:netPaverSqft, unit:'sqft', price:paver, cost:paverCost},
+    ...(hasBorder ? [{name:`Border — Beacon Hill Small Rectangle ${borderType==='sailor'?'Sailor 7.5"':'Soldier 15"'} (${borderPcs} pcs)`, qty:borderSqft, unit:'sqft', price:borderPrice, cost:borderCost}] : []),
+    {name:`Base (${baseMat==='crusher'?'Crusher Run':'Clear Gravel'})`, qty:baseMat==='crusher'?baseYd3:baseMt, unit:baseMat==='crusher'?'yd³':'mt', price:baseMat==='crusher'?P.crusherRun:P.clearGravel, cost:baseCost},
+    {name:'HPB Bedding',     qty:hpbMt,    unit:'mt',    price:P.hpb,          cost:hpbCost},
+    {name:'Geotextile Fabric',qty:geoSqft, unit:'sqft',  price:P.geotextile,   cost:geoCost},
+    {name:'Polymeric Sand',  qty:psBags,   unit:'bags',  price:P.polysand,     cost:psCost},
+    {name:'Brickstoppers',   qty:bsPcs,    unit:'pcs',   price:P.brickstopper, cost:bsCost},
+    {name:'Spikes',          qty:spikes,   unit:'pcs',   price:P.spike,        cost:spikeCost},
+    {name:'Stones Delivery', qty:1,        unit:'load',  price:delCost,        cost:delCost},
+    {name:`🚛 ${disposal.label}`, qty:excMt, unit:'mt', price:round2(disposal.cost/Math.max(disposal.loads,1)), cost:disposal.cost},
+  ];
+
+  const cards = [
+    {label:'Total Area',      value:area,        unit:'sqft'},
+    {label:'Main Pavers',     value:netPaverSqft, unit:'sqft (border deducted)'},
+    ...(hasBorder ? [{label:'Border', value:borderSqft, unit:`sqft — ${borderPcs} pcs (${borderType})`}] : []),
+    {label:'Dirt to Remove',  value:excMt,       unit:'mt'},
+    {label:'Total Mat. Cost', value:'$'+fmt(total), unit:'incl. disposal', highlight:true},
+  ];
+
+  renderResults('results-walkway', cards, rows, disposal.method==='triaxel' ? ['Dirt exceeds 7mt — triaxel removal applied at $550/load.'] : []);
+}
+
+// ── DRIVEWAY ────────────────────────────────────────────────────
+function calcDriveway() {
+  const area    = parseFloat(document.getElementById('d-area').value) || 0;
+  const paver   = parseFloat(document.getElementById('d-paver').value);
+  const excIn   = parseFloat(document.getElementById('d-base').value); // total excavation depth
+  const baseIn  = 6; // AHS standard: 6" base for driveway (heavier load)
+  const baseMat = document.getElementById('d-baseMat').value;
+  const perim   = parseFloat(document.getElementById('d-perim').value) || Math.sqrt(area)*4;
+  const psPerBag= parseFloat(document.getElementById('d-polysand').value);
+
+  if (!area) return alert('Please enter area in sqft');
+
+  const baseCF   = area * (baseIn/12);
+  const baseYd3  = round2(cf2yd3(baseCF));
+  const baseDens = baseMat === 'clear' ? P.clearDensity : P.crusherDensity;
+  const baseMt   = round2(yd32mt(baseYd3, baseDens));
+  const hpbCF    = area * (1/12);
+  const hpbMt    = round2(yd32mt(cf2yd3(hpbCF), 1.5));
+  const geoSqft  = round2(area * Math.max(getWaste(), 1.10));
+  const paverSqft= round2(area * getWaste());
+  const psBags   = Math.ceil(area / psPerBag);
+  const bsPcs    = Math.ceil(perim / 8);
+  const spikes   = bsPcs * 4;
+
+  // Net dirt out = total excavation minus base and HPB going back in
+  const excCF    = area * (excIn/12);
+  const excNetCF = excCF - baseCF - hpbCF;
+  const excMt    = round2(yd32mt(cf2yd3(excNetCF), 1.4));
+  const disposal = calcDisposal(excMt);
+
+  const baseCost   = baseMat === 'clear' ? round2(baseMt * P.clearGravel) : round2(baseYd3 * P.crusherRun);
+
+  // Border — Beacon Hill Small Rectangle 15" × 7.5"
+  const borderType  = document.getElementById('d-border-type').value;
+  const borderLen   = parseFloat(document.getElementById('d-border-len').value) || 0;
+  const borderPrice = parseFloat(document.getElementById('d-border-price').value);
+  const hasBorder   = borderType !== 'none' && borderLen > 0;
+  const borderWidth = borderType === 'soldier' ? 1.25 : 0.625;
+  const borderPcLen = borderType === 'soldier' ? 0.625 : 1.25;
+  const borderSqft  = hasBorder ? round2(borderLen * borderWidth * getWaste()) : 0;
+  const borderPcs   = hasBorder ? Math.ceil(borderLen / borderPcLen) : 0;
+  const borderCost  = round2(borderSqft * borderPrice);
+
+  // Deduct border sqft from main pavers
+  const netPaverSqft = hasBorder ? round2(Math.max(0, paverSqft - borderSqft)) : paverSqft;
+  const paverCost  = round2(netPaverSqft * paver);
+
+  const hpbCost    = round2(hpbMt * P.hpb);
+  const geoCost    = round2(geoSqft * P.geotextile);
+  const psCost     = round2(psBags * P.polysand);
+  const bsCost     = round2(bsPcs * P.brickstopper);
+  const spikeCost  = round2(spikes * P.spike);
+  const delCost    = P.stonesDelivery;
+  const total      = paverCost+borderCost+baseCost+hpbCost+geoCost+psCost+bsCost+spikeCost+delCost+disposal.cost;
+
+  const rows = [
+    {name:`Main Pavers (after border deduction)`, qty:netPaverSqft, unit:'sqft', price:paver, cost:paverCost},
+    ...(hasBorder ? [{name:`Border — Beacon Hill Small Rectangle ${borderType==='sailor'?'Sailor 7.5"':'Soldier 15"'} (${borderPcs} pcs)`, qty:borderSqft, unit:'sqft', price:borderPrice, cost:borderCost}] : []),
+    {name:`Base (${baseMat==='clear'?'Clear Gravel':'Crusher Run'})`, qty:baseMat==='clear'?baseMt:baseYd3, unit:baseMat==='clear'?'mt':'yd³', price:baseMat==='clear'?P.clearGravel:P.crusherRun, cost:baseCost},
+    {name:'HPB Bedding',      qty:hpbMt,    unit:'mt',    price:P.hpb,          cost:hpbCost},
+    {name:'Geotextile Fabric',qty:geoSqft,  unit:'sqft',  price:P.geotextile,   cost:geoCost},
+    {name:'Polymeric Sand',   qty:psBags,   unit:'bags',  price:P.polysand,     cost:psCost},
+    {name:'Brickstoppers',    qty:bsPcs,    unit:'pcs',   price:P.brickstopper, cost:bsCost},
+    {name:'Spikes',           qty:spikes,   unit:'pcs',   price:P.spike,        cost:spikeCost},
+    {name:'Stones Delivery',  qty:1,        unit:'load',  price:delCost,        cost:delCost},
+    {name:`🚛 ${disposal.label}`, qty:excMt, unit:'mt', price:round2(disposal.cost/Math.max(disposal.loads,1)), cost:disposal.cost},
+  ];
+
+  const cards = [
+    {label:'Total Area',     value:area,          unit:'sqft'},
+    {label:'Main Pavers',    value:netPaverSqft,  unit:'sqft (border deducted)'},
+    ...(hasBorder ? [{label:'Border', value:borderSqft, unit:`sqft — ${borderPcs} pcs (${borderType})`}] : []),
+    {label:'Dirt to Remove', value:excMt,         unit:'mt'},
+    {label:'Total Mat. Cost',value:'$'+fmt(total), unit:'incl. disposal', highlight:true},
+  ];
+
+  renderResults('results-driveway', cards, rows, disposal.method==='triaxel' ? ['Dirt exceeds 7mt — triaxel removal applied at $550/load.'] : []);
+}
+
+// ── WALL SYSTEM SWITCHER ────────────────────────────────────────
+function switchWallSystem() {
+  const sys = document.getElementById('wall-system').value;
+  ['ucara','pisa','pisasmooth','lineo','siena'].forEach(s => {
+    document.getElementById('wall-fields-'+s).style.display = s === sys ? 'block' : 'none';
+  });
+}
+
+// ── U-CARA WALL ─────────────────────────────────────────────────
+function calcWall() {
+  const sys = document.getElementById('wall-system').value;
+  if (sys === 'pisa')       return calcPisaWall();
+  if (sys === 'pisasmooth') return calcPisaSmoothWall();
+  if (sys === 'lineo')      return calcLineoWall();
+  if (sys === 'siena')      return calcSienaWall();
+
+  // U-CARA
+  const len      = parseFloat(document.getElementById('wall-len').value) || 0;
+  const courses  = parseFloat(document.getElementById('wall-courses').value) || 1;
+  const corners  = parseFloat(document.getElementById('wall-corners').value) || 0;
+  const geogrid  = document.getElementById('wall-geogrid').value === '1';
+  const del      = parseFloat(document.getElementById('wall-delivery').value);
+  const hasFascia= document.getElementById('wall-fascia').value === '1';
+  if (!len) return alert('Please enter wall length');
+
+  // Backer blocks — piece based (7" = 0.583ft per piece)
+  const backerPcs   = Math.ceil(len / P.ucaraBackerLen) * courses;
+  const backerCost  = round2(backerPcs * P.ucaraBackerPc);
+
+  // Fascia panels — count panels per course first, then convert to sqft
+  // Each panel: 19" long (1.583ft) × 6" high (0.5ft) = 0.792 sqft
+  const faciaPanelsPerCourse = hasFascia ? Math.ceil(len / P.ucaraFacePcLen) : 0;
+  const faciaTotalPanels     = faciaPanelsPerCourse * courses;
+  const faciaSqft            = hasFascia ? round2(faciaTotalPanels * 0.792 * getWaste()) : 0;
+  const faciaCost            = round2(faciaSqft * P.ucaraFaceSqft);
+
+  // Corners — 7 pieces per layer, sold by full layer only
+  // 1 layer = 9.03 sqft × $9.18/sqft = $82.90 per layer
+  const CORNER_LAYER_COST = round2(9.03 * 9.18); // $82.90
+  const cornerPcsNeeded = corners;
+  const cornerLayers    = corners > 0 ? Math.ceil(cornerPcsNeeded / 7) : 0;
+  const cornerCost      = round2(cornerLayers * CORNER_LAYER_COST);
+
+  // Coping — parse price and piece length from dropdown value
+  const copingVal   = document.getElementById('wall-coping').value;
+  const hasCoping   = copingVal !== 'none';
+  const copingPrice = hasCoping ? parseFloat(copingVal.split('|')[0]) : 0;
+  const copingPcLen = hasCoping ? parseFloat(copingVal.split('|')[1]) : 1;
+  const copingPcs   = hasCoping ? Math.ceil(len / copingPcLen) : 0;
+  const copingCost  = round2(copingPcs * copingPrice);
+
+  // Pallets estimate
+  const palletCount = Math.ceil(backerPcs / 42); // 42 pcs per pallet per invoice
+  const palletCost  = round2(palletCount * P.palletDeposit);
+
+  // Base + drainage
+  const geoSqft     = round2(len * 3 * 1.1);
+  const drainMt     = round2(yd32mt(cf2yd3(len * 1 * 1), P.clearDensity)); // fixed
+  const weepLnft    = len;
+  const plGlue      = Math.ceil(len / 8);
+  const geogridSqft = geogrid ? round2(len * 4) : 0;
+
+  // Concrete base — PM decision (recommended for 4+ courses)
+  const needsConcreteBase = document.getElementById('wall-concrete-base').value === '1';
+  const concBaseM3   = needsConcreteBase ? round2((len * 2 * (5/12)) * 0.0283 * getWaste()) : 0;
+  const concBaseCost = round2(concBaseM3 * 220);
+
+  // Excavation & disposal — wall trench: len × 14" wide × 8" deep
+  const wallExcMt  = round2(yd32mt(cf2yd3(len * (14/12) * (8/12)), 1.4));
+  const disposal   = calcDisposal(wallExcMt);
+
+  const geoCost     = round2(geoSqft * P.geotextile);
+  const drainCost   = round2(drainMt * P.clearGravel);
+  const weepCost    = round2(weepLnft * P.weepingTile);
+  const glueCost    = round2(plGlue * 1.995);
+  const geogridCost = round2(geogridSqft * P.geogrid);
+  const total       = backerCost+faciaCost+cornerCost+copingCost+palletCost+geoCost+drainCost+weepCost+glueCost+geogridCost+concBaseCost+del+disposal.cost;
+
+  const rows = [
+    {name:`U-Cara Backer Blocks (${backerPcs} pcs)`, qty:backerPcs, unit:'pcs (7" each)', price:P.ucaraBackerPc, cost:backerCost},
+    ...(hasFascia ? [{name:'U-Cara Fascia Panels', qty:faciaSqft, unit:'sqft', price:P.ucaraFaceSqft, cost:faciaCost}] : []),
+    ...(corners > 0 ? [{name:`U-Cara Corner Panels (${cornerLayers} layer${cornerLayers>1?'s':''} × 7 pcs × 9.03sqft)`, qty:cornerLayers, unit:'layers', price:CORNER_LAYER_COST, cost:cornerCost}] : []),
+    ...(hasCoping ? [{name:`Coping (${document.getElementById('wall-coping').options[document.getElementById('wall-coping').selectedIndex].text.split('—')[0].trim()})`, qty:copingPcs, unit:'pcs', price:copingPrice, cost:copingCost}] : []),
+    {name:'Pallet Deposit (refundable)', qty:palletCount, unit:'pallets', price:P.palletDeposit, cost:palletCost},
+    {name:'Geotextile Fabric', qty:geoSqft, unit:'sqft', price:P.geotextile, cost:geoCost},
+    {name:'Clear Gravel (drainage)', qty:drainMt, unit:'mt', price:P.clearGravel, cost:drainCost},
+    {name:'Weeping Tile', qty:weepLnft, unit:'lnft', price:P.weepingTile, cost:weepCost},
+    {name:'PL Glue', qty:plGlue, unit:'tubes', price:1.995, cost:glueCost},
+    ...(geogrid ? [{name:'Geogrid', qty:geogridSqft, unit:'sqft', price:P.geogrid, cost:geogridCost}] : []),
+    ...(needsConcreteBase ? [{name:'🏗 Concrete Base (5" thick — 4+ courses)', qty:concBaseM3, unit:'m³', price:220, cost:concBaseCost}] : []),
+    ...(del>0 ? [{name:'Stones Delivery (Mr.BIN)', qty:1, unit:'load', price:del, cost:del}] : []),
+    {name:`🚛 ${disposal.label}`, qty:wallExcMt, unit:'mt', price:round2(disposal.cost/Math.max(disposal.loads,1)), cost:disposal.cost},
+  ];
+
+  const cards = [
+    {label:'Wall Length',       value:len,              unit:'lnft'},
+    {label:'Courses',           value:courses,          unit:'total'},
+    {label:'Backer Pieces',     value:backerPcs,        unit:'pcs @ $5.80'},
+    {label:'Coping',           value:hasCoping ? copingPcs+' pcs' : 'None', unit:hasCoping?'@ $'+copingPrice+'/pc':''},
+    {label:'Dirt to Remove',    value:wallExcMt,        unit:'mt'},
+    {label:'Total Mat. Cost',   value:'$'+fmt(total),   unit:'incl. disposal', highlight:true},
+  ];
+
+  renderResults('results-wall', cards, rows, [
+    'Pallet deposit ($40/plt) is refundable when pallets are returned to Mr.BIN.',
+    ...(courses >= 4 && !needsConcreteBase ? ['⚠️ Wall is 4+ courses — concrete base (5") is recommended. Enable above.'] : []),
+    ...(needsConcreteBase ? ['🏗 Concrete base (5") included. Concrete pump ($250/hr) may be required.'] : []),
+    ...(courses >= 4 && !geogrid ? ['Wall is 4+ courses — geogrid reinforcement required. Enable geogrid above.'] : []),
+  ]);
+}
+
+// ── PISA STANDARD WALL ──────────────────────────────────────────
+function calcPisaWall() {
+  const len      = parseFloat(document.getElementById('pisa-len').value) || 0;
+  const courses  = parseFloat(document.getElementById('pisa-courses').value) || 3;
+  const corners  = parseFloat(document.getElementById('pisa-corners').value) || 0;
+  const hasCoping= document.getElementById('pisa-coping').value === '1';
+  const geogrid  = document.getElementById('pisa-geogrid').value === '1';
+  const del      = parseFloat(document.getElementById('pisa-delivery').value);
+  if (!len) return alert('Please enter wall length');
+
+  // Pisa block: 5 7/8"H × 7 7/8"L (face along wall) × 11 7/8"D (depth into wall)
+  // Blocks per course = wall length ÷ 7 7/8" face = 7.875" = 0.65625ft
+  const PISA_LEN   = 7.875 / 12; // exact: 7 7/8" face length along wall
+  const PISA_H     = 0.49;  // ft per course height
+  const PISA_PRICE = 5.49;
+  const PISA_CORNER= 11.89;
+  const PISA_COPING= 12.39; // per piece, 24" = 2ft
+  const PISA_COPING_LEN = 2.0;
+
+  const blocksPerCourse = Math.ceil(len / PISA_LEN);
+  const totalPcs    = blocksPerCourse * courses;
+  const stdBlocks   = Math.max(0, totalPcs - corners); // corners replace standard blocks
+  const blockCost   = round2(stdBlocks * PISA_PRICE);
+  const cornerCost  = round2(corners * PISA_CORNER);
+  const copingPcs   = hasCoping ? Math.ceil(len / PISA_COPING_LEN) : 0;
+  const copingCost  = round2(copingPcs * PISA_COPING);
+
+  const geoSqft    = round2(len * 3 * 1.1);
+  const drainMt    = round2(yd32mt(cf2yd3(len * 1 * 1), P.clearDensity));
+  const weepLnft   = len;
+  const geogridSqft= geogrid ? round2(len * 4) : 0;
+  const wallExcMt  = round2(yd32mt(cf2yd3(len * (14/12) * (8/12)), 1.4));
+  const disposal   = calcDisposal(wallExcMt);
+
+  const geoCost    = round2(geoSqft * P.geotextile);
+  const drainCost  = round2(drainMt * P.clearGravel);
+  const weepCost   = round2(weepLnft * P.weepingTile);
+  const geogridCost= round2(geogridSqft * P.geogrid);
+  const total      = blockCost+cornerCost+copingCost+geoCost+drainCost+weepCost+geogridCost+del+disposal.cost;
+
+  const rows = [
+    {name:`Pisa Standard/Tapered (${stdBlocks} pcs)`, qty:stdBlocks, unit:'pcs', price:PISA_PRICE, cost:blockCost},
+    ...(corners>0?[{name:'Pisa Corner', qty:corners, unit:'pcs', price:PISA_CORNER, cost:cornerCost}]:[]),
+    ...(hasCoping?[{name:'Pisa Coping 12×24"', qty:copingPcs, unit:'pcs', price:PISA_COPING, cost:copingCost}]:[]),
+    {name:'Geotextile Fabric', qty:geoSqft, unit:'sqft', price:P.geotextile, cost:geoCost},
+    {name:'Clear Gravel (drainage)', qty:drainMt, unit:'mt', price:P.clearGravel, cost:drainCost},
+    {name:'Weeping Tile', qty:weepLnft, unit:'lnft', price:P.weepingTile, cost:weepCost},
+    ...(geogrid?[{name:'Geogrid', qty:geogridSqft, unit:'sqft', price:P.geogrid, cost:geogridCost}]:[]),
+    ...(del>0?[{name:'Stones Delivery', qty:1, unit:'load', price:del, cost:del}]:[]),
+    {name:`🚛 ${disposal.label}`, qty:wallExcMt, unit:'mt', price:round2(disposal.cost/Math.max(disposal.loads,1)), cost:disposal.cost},
+  ];
+  const cards = [
+    {label:'Wall Length',    value:len,       unit:'lnft'},
+    {label:'Courses',        value:courses,   unit:''},
+    {label:'Standard Blocks',value:stdBlocks, unit:`pcs @ $${PISA_PRICE}`},
+    {label:'Corner Blocks',  value:corners,   unit:`pcs @ $${PISA_CORNER}`},
+    {label:'Dirt to Remove', value:wallExcMt, unit:'mt'},
+    {label:'Total Mat. Cost',value:'$'+fmt(total), unit:'incl. disposal', highlight:true},
+  ];
+  renderResults('results-wall', cards, rows, []);
+}
+
+// ── PISA SMOOTH WALL ─────────────────────────────────────────────
+function calcPisaSmoothWall() {
+  const len      = parseFloat(document.getElementById('pisasmooth-len').value) || 0;
+  const courses  = parseFloat(document.getElementById('pisasmooth-courses').value) || 3;
+  const corners  = parseFloat(document.getElementById('pisasmooth-corners').value) || 0;
+  const jumpers  = parseFloat(document.getElementById('pisasmooth-jumpers').value) || 0;
+  const pillars  = parseFloat(document.getElementById('pisasmooth-pillars').value) || 0;
+  const hasCoping= document.getElementById('pisasmooth-coping').value === '1';
+  const del      = parseFloat(document.getElementById('pisasmooth-delivery').value);
+  if (!len) return alert('Please enter wall length');
+
+  // Pisa Smooth: 21 3/4" long (1.813ft) × 3 3/8" high (0.281ft)
+  const PS_LEN    = 1.813;
+  const PS_STD    = 10.29;
+  const PS_JUMPER = 20.49;
+  const PS_PILLAR = 12.99;
+  const PS_COPING = 13.39;
+  const PS_COP_LEN= 1.813; // 21 3/4"
+
+  const totalPcs   = Math.ceil(len / PS_LEN) * courses;
+  const stdPcs     = Math.max(0, totalPcs - corners); // corners replace standard blocks
+  const stdCost    = round2(stdPcs * PS_STD);
+  const cornerCost = round2(corners * PS_STD); // corners same price as standard
+  const jumperCost= round2(jumpers * PS_JUMPER);
+  const pillarCost= round2(pillars * PS_PILLAR);
+  const copingPcs = hasCoping ? Math.ceil(len / PS_COP_LEN) : 0;
+  const copingCost= round2(copingPcs * PS_COPING);
+
+  const geoSqft   = round2(len * 3 * 1.1);
+  const drainMt   = round2(yd32mt(cf2yd3(len * 1 * 1), P.clearDensity));
+  const weepLnft  = len;
+  const geogridSqft = 0; // Pisa Smooth geogrid not applicable via this calc — confirm with PM
+  const wallExcMt = round2(yd32mt(cf2yd3(len * (14/12) * (8/12)), 1.4));
+  const disposal  = calcDisposal(wallExcMt);
+
+  const geoCost   = round2(geoSqft * P.geotextile);
+  const drainCost = round2(drainMt * P.clearGravel);
+  const weepCost  = round2(weepLnft * P.weepingTile);
+  const total     = stdCost+cornerCost+jumperCost+pillarCost+copingCost+geoCost+drainCost+weepCost+del+disposal.cost;
+
+  const rows = [
+    {name:`Pisa Smooth Standard (${stdPcs} pcs)`, qty:stdPcs, unit:'pcs', price:PS_STD, cost:stdCost},
+    ...(corners>0?[{name:'Pisa Smooth Corners', qty:corners, unit:'pcs', price:PS_STD, cost:cornerCost}]:[]),
+    ...(jumpers>0?[{name:'Pisa Smooth Jumpers', qty:jumpers, unit:'pcs', price:PS_JUMPER, cost:jumperCost}]:[]),
+    ...(pillars>0?[{name:'Pisa Smooth Pillar', qty:pillars, unit:'pcs', price:PS_PILLAR, cost:pillarCost}]:[]),
+    ...(hasCoping?[{name:'Pisa Smooth Coping', qty:copingPcs, unit:'pcs', price:PS_COPING, cost:copingCost}]:[]),
+    {name:'Geotextile Fabric', qty:geoSqft, unit:'sqft', price:P.geotextile, cost:geoCost},
+    {name:'Clear Gravel (drainage)', qty:drainMt, unit:'mt', price:P.clearGravel, cost:drainCost},
+    {name:'Weeping Tile', qty:weepLnft, unit:'lnft', price:P.weepingTile, cost:weepCost},
+    ...(del>0?[{name:'Stones Delivery', qty:1, unit:'load', price:del, cost:del}]:[]),
+    {name:`🚛 ${disposal.label}`, qty:wallExcMt, unit:'mt', price:round2(disposal.cost/Math.max(disposal.loads,1)), cost:disposal.cost},
+  ];
+  const cards = [
+    {label:'Wall Length', value:len, unit:'lnft'},
+    {label:'Courses', value:courses, unit:''},
+    {label:'Standard Blocks', value:stdPcs, unit:`pcs @ $${PS_STD}`},
+    {label:'Dirt to Remove', value:wallExcMt, unit:'mt'},
+    {label:'Total Mat. Cost', value:'$'+fmt(total), unit:'incl. disposal', highlight:true},
+  ];
+  renderResults('results-wall', cards, rows, []);
+}
+
+// ── LINEO DIMENSIONAL STONE WALL ────────────────────────────────
+function calcLineoWall() {
+  const len      = parseFloat(document.getElementById('lineo-len').value) || 0;
+  const height   = parseFloat(document.getElementById('lineo-height').value) || 2;
+  const stonePrice= parseFloat(document.getElementById('lineo-type').value);
+  const corners  = parseFloat(document.getElementById('lineo-corners').value) || 0;
+  const cornerPrice= parseFloat(document.getElementById('lineo-corner-type').value);
+  const del      = parseFloat(document.getElementById('lineo-delivery').value);
+  if (!len) return alert('Please enter wall length');
+
+  // Lineo: priced per face sqft (fc ft)
+  // Face sqft = wall length × wall height
+  const faceSqft  = round2(len * height * getWaste());
+  const stoneCost = round2(faceSqft * stonePrice);
+  const cornerCost= round2(corners * cornerPrice);
+
+  const geoSqft   = round2(len * 3 * 1.1);
+  const drainMt   = round2(yd32mt(cf2yd3(len * 1 * 1), P.clearDensity));
+  const weepLnft  = len;
+  const wallExcMt = round2(yd32mt(cf2yd3(len * (14/12) * (8/12)), 1.4));
+  const disposal  = calcDisposal(wallExcMt);
+
+  const geoCost   = round2(geoSqft * P.geotextile);
+  const drainCost = round2(drainMt * P.clearGravel);
+  const weepCost  = round2(weepLnft * P.weepingTile);
+  const total     = stoneCost+cornerCost+geoCost+drainCost+weepCost+del+disposal.cost;
+
+  const rows = [
+    {name:'Lineo Dimensional Stone', qty:faceSqft, unit:'fc sqft', price:stonePrice, cost:stoneCost},
+    ...(corners>0?[{name:'Lineo Pillar/Corner Units', qty:corners, unit:'pcs', price:cornerPrice, cost:cornerCost}]:[]),
+    {name:'Geotextile Fabric', qty:geoSqft, unit:'sqft', price:P.geotextile, cost:geoCost},
+    {name:'Clear Gravel (drainage)', qty:drainMt, unit:'mt', price:P.clearGravel, cost:drainCost},
+    {name:'Weeping Tile', qty:weepLnft, unit:'lnft', price:P.weepingTile, cost:weepCost},
+    ...(del>0?[{name:'Stones Delivery', qty:1, unit:'load', price:del, cost:del}]:[]),
+    {name:`🚛 ${disposal.label}`, qty:wallExcMt, unit:'mt', price:round2(disposal.cost/Math.max(disposal.loads,1)), cost:disposal.cost},
+  ];
+  const cards = [
+    {label:'Wall Length', value:len, unit:'lnft'},
+    {label:'Wall Height', value:height, unit:'ft'},
+    {label:'Face Area', value:faceSqft, unit:'fc sqft'},
+    {label:'Dirt to Remove', value:wallExcMt, unit:'mt'},
+    {label:'Total Mat. Cost', value:'$'+fmt(total), unit:'incl. disposal', highlight:true},
+  ];
+  renderResults('results-wall', cards, rows, ['Lineo max wall height: 2ft (60cm) for gravity walls per Unilock spec.']);
+}
+
+// ── SIENASTONE SM WALL ──────────────────────────────────────────
+function calcSienaWall() {
+  const len      = parseFloat(document.getElementById('siena-len').value) || 0;
+  const courses  = parseFloat(document.getElementById('siena-courses').value) || 3;
+  const corners  = parseFloat(document.getElementById('siena-corners').value) || 0;
+  const copingType = document.getElementById('siena-coping').value;
+  const geogrid  = document.getElementById('siena-geogrid').value === '1';
+  const del      = parseFloat(document.getElementById('siena-delivery').value);
+  if (!len) return alert('Please enter wall length');
+
+  // Sienastone SM dimensions (verified from Unilock)
+  const SIENA_LEN    = 3.281;  // 39 3/8" = 3.281ft per standard unit
+  const SIENA_H      = 0.615;  // 7 3/8" = 0.615ft per course
+  const SIENA_STD    = 46.00;  // per piece
+  const SIENA_CORNER = 65.00;  // per piece
+  const SIENA_COP_STD_LEN  = 3.281; // 39 3/8" coping
+  const SIENA_COP_CE_LEN   = 3.938; // 47 1/4" close end coping
+  const SIENA_COP_PRICE    = 48.00; // both coping types same price
+
+  const blocksPerCourse = Math.ceil(len / SIENA_LEN);
+  const totalPcs        = blocksPerCourse * courses;
+  const stdBlocks       = Math.max(0, totalPcs - corners); // corners replace standard blocks
+  const blockCost       = round2(stdBlocks * SIENA_STD);
+  const cornerCost      = round2(corners * SIENA_CORNER);
+
+  // Coping
+  const hasCoping   = copingType !== 'none';
+  const copingPcLen = copingType === 'closeend' ? SIENA_COP_CE_LEN : SIENA_COP_STD_LEN;
+  const copingPcs   = hasCoping ? Math.ceil(len / copingPcLen) : 0;
+  const copingCost  = round2(copingPcs * SIENA_COP_PRICE);
+  const copingLabel = copingType === 'closeend' ? 'Sienastone Close End Coping (47 1/4")' : 'Sienastone Standard Coping (39 3/8")';
+
+  const geoSqft    = round2(len * 3 * 1.1);
+  const drainMt    = round2(yd32mt(cf2yd3(len * 1 * 1), P.clearDensity));
+  const weepLnft   = len;
+  const geogridSqft= geogrid ? round2(len * 4) : 0;
+  const wallExcMt  = round2(yd32mt(cf2yd3(len * (14/12) * (8/12)), 1.4));
+  const disposal   = calcDisposal(wallExcMt);
+
+  const geoCost    = round2(geoSqft * P.geotextile);
+  const drainCost  = round2(drainMt * P.clearGravel);
+  const weepCost   = round2(weepLnft * P.weepingTile);
+  const geogridCost= round2(geogridSqft * P.geogrid);
+  const total      = blockCost+cornerCost+copingCost+geoCost+drainCost+weepCost+geogridCost+del+disposal.cost;
+
+  const rows = [
+    {name:`Sienastone SM Standard (${stdBlocks} pcs)`, qty:stdBlocks, unit:'pcs (39 3/8" each)', price:SIENA_STD, cost:blockCost},
+    ...(corners>0?[{name:'Sienastone SM Corner', qty:corners, unit:'pcs', price:SIENA_CORNER, cost:cornerCost}]:[]),
+    ...(hasCoping?[{name:copingLabel, qty:copingPcs, unit:'pcs', price:SIENA_COP_PRICE, cost:copingCost}]:[]),
+    {name:'Geotextile Fabric', qty:geoSqft, unit:'sqft', price:P.geotextile, cost:geoCost},
+    {name:'Clear Gravel (drainage)', qty:drainMt, unit:'mt', price:P.clearGravel, cost:drainCost},
+    {name:'Weeping Tile', qty:weepLnft, unit:'lnft', price:P.weepingTile, cost:weepCost},
+    ...(geogrid?[{name:'Geogrid', qty:geogridSqft, unit:'sqft', price:P.geogrid, cost:geogridCost}]:[]),
+    ...(del>0?[{name:'Stones Delivery', qty:1, unit:'load', price:del, cost:del}]:[]),
+    {name:`🚛 ${disposal.label}`, qty:wallExcMt, unit:'mt', price:round2(disposal.cost/Math.max(disposal.loads,1)), cost:disposal.cost},
+  ];
+
+  const cards = [
+    {label:'Wall Length',     value:len,         unit:'lnft'},
+    {label:'Courses',         value:courses,     unit:''},
+    {label:'Standard Blocks', value:stdBlocks,   unit:`pcs @ $${SIENA_STD}`},
+    {label:'Corner Blocks',   value:corners,     unit:`pcs @ $${SIENA_CORNER}`},
+    {label:'Wall Height',     value:round2(courses * SIENA_H), unit:'ft'},
+    {label:'Total Mat. Cost', value:'$'+fmt(total), unit:'incl. disposal', highlight:true},
+  ];
+
+  renderResults('results-wall', cards, rows, [
+    '⚠️ Sienastone SM is a machine-placed system — requires excavator with UniLyft clamp attachment.',
+    'Each unit weighs 380–500 lbs. Confirm equipment availability with PM before pricing.',
+    ...(geogrid?['Geogrid reinforcement included.']:[]),
+  ]);
+}
+
+// ── U-CARA STEPS ────────────────────────────────────────────────
+function calcSteps() {
+  const numSteps = parseFloat(document.getElementById('st-steps').value) || 2;
+  const width    = parseFloat(document.getElementById('st-width').value) || 3;
+  const corners  = parseFloat(document.getElementById('st-corners').value) || 0;
+  const del      = parseFloat(document.getElementById('st-delivery').value);
+  const geogrid  = document.getElementById('st-geogrid').value === '1';
+
+  // Backer blocks — front face (1 course per step riser)
+  const backerPcsPerStep = Math.ceil(width / P.ucaraBackerLen);
+  const backerPcsFront   = backerPcsPerStep * numSteps;
+
+  // Return blocks — side returns (triangular staircase pattern)
+  // Each side return depth = numSteps × (numSteps-1) / 2 lnft
+  // Each side has increasing courses: step 1 needs 1 course, step 2 needs 2, etc.
+  // Total return block lnft per side = sum of courses × return depth per level
+  // = 1×(n-1) + 2×(n-2) + ... simplified to n×(n-1)/2 lnft per side
+  // Total return backer pieces: both sides, each step adds 1 more course on side
+  let returnBacherPcs = 0;
+  for (let s = 1; s <= numSteps; s++) {
+    const returnDepth = (s * (s - 1)) / 2; // depth of return at step s
+    const prevDepth   = ((s-1) * (s-2)) / 2;
+    const thisLnft    = returnDepth - prevDepth; // new lnft added at this step level
+    returnBacherPcs  += Math.ceil(thisLnft / P.ucaraBackerLen) * 2; // both sides
+  }
+  const backerPcs  = backerPcsFront + returnBacherPcs;
+  const backerCost = round2(backerPcs * P.ucaraBackerPc);
+
+  // Fascia panels — front faces
+  const faciaPanelsPerStep = Math.ceil(width / P.ucaraFacePcLen);
+  const faciaPcsFront      = faciaPanelsPerStep * numSteps;
+
+  // Fascia panels — side returns (same logic as backer but in panels)
+  let returnFaciaPcs = 0;
+  for (let s = 1; s <= numSteps; s++) {
+    const returnDepth = (s * (s - 1)) / 2;
+    const prevDepth   = ((s-1) * (s-2)) / 2;
+    const thisLnft    = returnDepth - prevDepth;
+    returnFaciaPcs   += Math.ceil(thisLnft / P.ucaraFacePcLen) * 2; // both sides
+  }
+  const faciaTotalPanels = faciaPcsFront + returnFaciaPcs;
+  const faciaSqft        = round2(faciaTotalPanels * 0.792 * getWaste());
+  const faciaCost        = round2(faciaSqft * P.ucaraFaceSqft);
+
+  // Corners — 7 pieces per layer, sold by full layer only
+  // 1 layer = 9.03 sqft × $9.18/sqft = $82.90 per layer
+  const CORNER_LAYER_COST = round2(9.03 * 9.18); // $82.90
+  const cornerLayers = corners > 0 ? Math.ceil(corners / 7) : 0;
+  const cornerCost   = round2(cornerLayers * CORNER_LAYER_COST);
+
+  // Coping — parse price and piece length from dropdown value
+  const copingVal   = document.getElementById('st-coping').value;
+  const hasCoping   = copingVal !== 'none';
+  const copingPrice = hasCoping ? parseFloat(copingVal.split('|')[0]) : 0;
+  const copingPcLen = hasCoping ? parseFloat(copingVal.split('|')[1]) : 1;
+  const copingPcs   = hasCoping ? Math.ceil(width / copingPcLen) * numSteps : 0;
+  const copingCost  = round2(copingPcs * copingPrice);
+
+  // Pallets
+  const palletCount = Math.ceil(backerPcs / 42);
+  const palletCost  = round2(palletCount * P.palletDeposit);
+
+  // Base materials — step footprint: width × numSteps × 1ft tread depth
+  const stepFootprint = width * numSteps * 1; // sqft (1ft assumed tread depth)
+  const geoSqft    = round2(stepFootprint * 1.1);  // 10% overlap
+  const hpbMt      = round2(yd32mt(cf2yd3(stepFootprint * (1/12)), 1.5)); // 1" HPB, 1.5t/yd³
+  const baseYd3    = round2(cf2yd3(stepFootprint * (6/12) * P.compaction)); // 6" base compacted
+  const plGlue     = numSteps * 2;
+  const geogridSqft= geogrid ? round2(width * 4) : 0;
+
+  // Concrete base — PM decision (recommended for 4+ steps)
+  const needsConcreteBase = document.getElementById('st-concrete-base').value === '1';
+  const concBaseM3   = needsConcreteBase ? round2((width * numSteps * 1 * (5/12)) * 0.0283 * getWaste()) : 0;
+  const concBaseCost = round2(concBaseM3 * 220);
+
+  // Excavation & disposal — steps footprint
+  const stepsExcMt = round2(yd32mt(cf2yd3(width * numSteps * 1 * (8/12)), 1.4));
+  const disposal   = calcDisposal(stepsExcMt);
+
+  const geoCost    = round2(geoSqft * P.geotextile);
+  const hpbCost    = round2(hpbMt * P.hpb);
+  const baseCost   = round2(baseYd3 * P.crusherRun);
+  const glueCost   = round2(plGlue * 1.995);
+  const geogridCost= round2(geogridSqft * P.geogrid);
+  const total      = backerCost+faciaCost+cornerCost+copingCost+palletCost+geoCost+hpbCost+baseCost+glueCost+geogridCost+concBaseCost+del+disposal.cost;
+
+  const rows = [
+    {name:`U-Cara Backer Blocks (${backerPcs} pcs)`, qty:backerPcs, unit:'pcs (7" each)', price:P.ucaraBackerPc, cost:backerCost},
+    {name:'U-Cara Fascia Panels',  qty:faciaSqft,  unit:'sqft',       price:P.ucaraFaceSqft,   cost:faciaCost},
+    {name:`U-Cara Corner Panels (${cornerLayers} layer${cornerLayers>1?'s':''} × 7 pcs × 9.03sqft)`, qty:cornerLayers, unit:'layers', price:CORNER_LAYER_COST, cost:cornerCost},
+    ...(hasCoping ? [{name:`Coping (${document.getElementById('st-coping').options[document.getElementById('st-coping').selectedIndex].text.split('—')[0].trim()})`, qty:copingPcs, unit:'pcs', price:copingPrice, cost:copingCost}] : []),
+    {name:'Pallet Deposit (refundable)', qty:palletCount, unit:'pallets', price:P.palletDeposit, cost:palletCost},
+    {name:'Geotextile Fabric',     qty:geoSqft,    unit:'sqft',       price:P.geotextile,      cost:geoCost},
+    {name:'HPB Bedding',           qty:hpbMt,      unit:'mt',         price:P.hpb,             cost:hpbCost},
+    {name:'Crusher Run Base',      qty:baseYd3,    unit:'yd³',        price:P.crusherRun,      cost:baseCost},
+    {name:'PL Glue',               qty:plGlue,     unit:'tubes',      price:1.995,             cost:glueCost},
+    ...(geogrid ? [{name:'Geogrid', qty:geogridSqft, unit:'sqft', price:P.geogrid, cost:geogridCost}] : []),
+    ...(needsConcreteBase ? [{name:'🏗 Concrete Base (5" thick — 4+ steps)', qty:concBaseM3, unit:'m³', price:220, cost:concBaseCost}] : []),
+    ...(del>0 ? [{name:'Stones Delivery (Mr.BIN)', qty:1, unit:'load', price:del, cost:del}] : []),
+    {name:`🚛 ${disposal.label}`, qty:stepsExcMt, unit:'mt', price:round2(disposal.cost/Math.max(disposal.loads,1)), cost:disposal.cost},
+  ];
+
+  const cards = [
+    {label:'Steps',          value:numSteps,        unit:'risers'},
+    {label:'Width',          value:width,           unit:'lnft per step'},
+    {label:'Backer Pieces',  value:backerPcs,       unit:'pcs @ $5.80'},
+    {label:'Concrete Base',  value:needsConcreteBase ? concBaseM3+' m³' : 'N/A', unit:needsConcreteBase?'required — 4+ steps':'not required'},
+    {label:'Dirt to Remove', value:stepsExcMt,      unit:'mt'},
+    {label:'Total Mat. Cost',value:'$'+fmt(total),  unit:'incl. disposal', highlight:true},
+  ];
+
+  renderResults('results-steps', cards, rows, [
+    'Pallet deposit ($40/plt) is refundable when returned to Mr.BIN.',
+    ...(numSteps >= 4 && !needsConcreteBase ? ['⚠️ 4+ steps — concrete base (5") is recommended. Enable above.'] : []),
+    ...(needsConcreteBase ? ['🏗 Concrete base (5") included. Concrete pump ($250/hr) may be required.'] : []),
+    ...(numSteps >= 4 && !geogrid ? ['4+ steps — geogrid reinforcement required. Enable geogrid above.'] : []),
+  ]);
+}
+
+// ── ARMOUR STONE ────────────────────────────────────────────────
+function calcArmour() {
+  const len    = parseFloat(document.getElementById('as-len').value) || 0;
+  const courses= parseFloat(document.getElementById('as-height').value);
+  if (!len) return alert('Please enter wall length');
+
+  // Each stone: 8ft long x 18" high x ~24" deep, 1 tonne each
+  const stonesPerCourse = Math.ceil(len / 8);
+  const totalStones = stonesPerCourse * courses;
+  const stoneTonnes = round2(totalStones); // ~1 tonne per stone
+  const loadsNeeded = Math.ceil(stoneTonnes / 40);
+
+  const drainMt   = round2(yd32mt(cf2yd3(len * 1 * 1), P.clearDensity));
+  const geoSqft   = round2(len * 4);
+  const weepLnft  = len;
+  // Base: 6-8" deep × ~2ft wide trench along wall length
+  const baseYd3   = round2(cf2yd3(len * 2 * (7/12) * P.compaction)); // 2ft wide × 7" avg depth
+
+  const stoneCost = round2(stoneTonnes * P.armourStone);
+  const delCost   = round2(loadsNeeded * P.armourDel);
+  const drainCost = round2(drainMt * P.clearGravel);
+  const geoCost   = round2(geoSqft * P.geotextile);
+  const weepCost  = round2(weepLnft * P.weepingTile);
+  const baseCost  = round2(baseYd3 * P.crusherRun);
+
+  // Excavation & disposal — armour stone trench: len × 2ft wide × 14" deep approx
+  const armExcMt  = round2(yd32mt(cf2yd3(len * 2 * (14/12)), 1.4));
+  const disposal  = calcDisposal(armExcMt);
+
+  const total     = stoneCost+delCost+drainCost+geoCost+weepCost+baseCost+disposal.cost;
+
+  const rows = [
+    {name:'Armour Stone',          qty:stoneTonnes, unit:'tonnes', price:P.armourStone,  cost:stoneCost},
+    {name:'Delivery (Cut Above)',  qty:loadsNeeded, unit:'loads',  price:P.armourDel,    cost:delCost},
+    {name:'Clear Gravel (drainage)',qty:drainMt,    unit:'mt',     price:P.clearGravel,  cost:drainCost},
+    {name:'Geotextile Fabric',     qty:geoSqft,    unit:'sqft',   price:P.geotextile,   cost:geoCost},
+    {name:'Weeping Tile',          qty:weepLnft,   unit:'lnft',   price:P.weepingTile,  cost:weepCost},
+    {name:'Crusher Run Base',      qty:baseYd3,    unit:'yd³',    price:P.crusherRun,   cost:baseCost},
+    {name:`🚛 ${disposal.label}`,  qty:armExcMt,   unit:'mt', price:round2(disposal.cost/Math.max(disposal.loads,1)), cost:disposal.cost},
+  ];
+
+  const cards = [
+    {label:'Wall Length',    value:len,           unit:'lnft'},
+    {label:'Courses',        value:courses,       unit:''},
+    {label:'Total Stones',   value:totalStones,   unit:'pieces (~1t each)'},
+    {label:'Delivery Loads', value:loadsNeeded,   unit:'@ $1,900/load'},
+    {label:'Dirt to Remove', value:armExcMt,      unit:'mt'},
+    {label:'Total Mat. Cost',value:'$'+fmt(total),unit:'incl. disposal', highlight:true},
+  ];
+
+  renderResults('results-armourstone', cards, rows, ['Crane service ($2,100) may be required — confirm with PM.', 'Armour stone delivery: $1,900 per load up to 40 tonnes (Cut Above Natural Stone).']);
+}
+
+// ── CONCRETE PAD ────────────────────────────────────────────────
+function calcConcrete() {
+  const area    = parseFloat(document.getElementById('cp-area').value) || 0;
+  const thickIn = parseFloat(document.getElementById('cp-thick').value);
+  const baseIn  = parseFloat(document.getElementById('cp-base').value);
+  if (!area) return alert('Please enter area in sqft');
+
+  // Concrete volume in m3 (mix truck priced per m3)
+  const concCF  = area * (thickIn/12) * getWaste();
+  const concM3  = round2(concCF * 0.0283);
+  const baseCF  = area * (baseIn/12) * P.compaction;
+  const baseYd3 = round2(cf2yd3(baseCF));
+  const geoSqft = round2(area * getWaste());
+  const meshSqft= round2(area * getWaste());
+  const formLnft= round2(Math.sqrt(area) * 4); // perimeter approx
+
+  // Excavation & disposal
+  const excCF   = area * ((thickIn + baseIn)/12);
+  const excMt   = round2(yd32mt(cf2yd3(excCF), 1.4));
+  const disposal = calcDisposal(excMt);
+
+  const concCost  = round2(concM3 * 220);
+  const baseCost  = round2(baseYd3 * P.crusherRun);
+  const geoCost   = round2(geoSqft * P.geotextile);
+  const meshCost  = round2(Math.ceil(meshSqft/32) * 6.95);
+  const total     = concCost+baseCost+geoCost+meshCost+disposal.cost;
+
+  const rows = [
+    {name:'Concrete (32 MPa)',   qty:concM3,   unit:'m³',   price:220,           cost:concCost},
+    {name:'Crusher Run Base',    qty:baseYd3,  unit:'yd³',  price:P.crusherRun,  cost:baseCost},
+    {name:'Geotextile Fabric',   qty:geoSqft,  unit:'sqft', price:P.geotextile,  cost:geoCost},
+    {name:'Wire Mesh (4x8)',     qty:Math.ceil(meshSqft/32), unit:'pcs', price:6.95, cost:meshCost},
+    {name:`🚛 ${disposal.label}`, qty:excMt,  unit:'mt', price:round2(disposal.cost/Math.max(disposal.loads,1)), cost:disposal.cost},
+  ];
+
+  const cards = [
+    {label:'Area',           value:area,           unit:'sqft'},
+    {label:'Slab Thickness', value:thickIn+'"',    unit:''},
+    {label:'Concrete Volume',value:concM3,         unit:'m³'},
+    {label:'Dirt to Remove', value:excMt,          unit:'mt'},
+    {label:'Total Mat. Cost',value:'$'+fmt(total), unit:'incl. disposal', highlight:true},
+  ];
+
+  renderResults('results-concrete', cards, rows, [
+    'Concrete pump ($250/hr) required for most pours — add to job cost.',
+    'Rebar may be required instead of mesh — confirm with PM before ordering.',
+    ...(disposal.method==='triaxel' ? ['Dirt exceeds 7mt — triaxel removal applied at $550/load.'] : []),
+  ]);
+}
+
+// ── GRAVEL PIT ──────────────────────────────────────────────────
+function calcGravel() {
+  const l   = parseFloat(document.getElementById('gp-len').value) || 4;
+  const w   = parseFloat(document.getElementById('gp-wid').value) || 4;
+  const d   = parseFloat(document.getElementById('gp-dep').value) || 4;
+  const wtOn= document.getElementById('gp-wt').value === '1';
+  const wtL = parseFloat(document.getElementById('gp-wtlen').value) || 0;
+
+  // Clear gravel volume (leave 12" headroom at top for backfill)
+  const gravelCF  = l * w * (d - 1);
+  const gravelYd3 = round2(cf2yd3(gravelCF));
+  const gravelMt  = round2(yd32mt(gravelYd3, P.clearDensity));
+
+  // Geotextile — all 4 walls + bottom + top cover with overlap
+  const geoSqft = round2((l*w) + 2*(l*d) + 2*(w*d) + (l*w) * 1.2); // bottom + 4 walls + top cover
+
+  // Excavated dirt disposal
+  const excCF  = l * w * d;
+  const excMt  = round2(yd32mt(cf2yd3(excCF), 1.4));
+  const disposal = calcDisposal(excMt);
+
+  const gravelCost  = round2(gravelMt * P.clearGravel);
+  const geoCost     = round2(geoSqft * P.geotextile);
+  const wtCost      = wtOn ? round2(wtL * P.weepingTile) : 0;
+  const total       = gravelCost + geoCost + wtCost + disposal.cost;
+
+  const rows = [
+    {name:'3/4" Clear Gravel',   qty:gravelMt, unit:'mt',   price:P.clearGravel, cost:gravelCost},
+    {name:'Geotextile Fabric',   qty:geoSqft,  unit:'sqft', price:P.geotextile,  cost:geoCost},
+    ...(wtOn ? [{name:'Weeping Tile', qty:wtL, unit:'lnft', price:P.weepingTile, cost:wtCost}] : []),
+    {name:`🚛 ${disposal.label}`, qty:excMt,  unit:'mt', price:round2(disposal.cost/Math.max(disposal.loads,1)), cost:disposal.cost},
+  ];
+
+  const cards = [
+    {label:'Pit Size',       value:`${l}×${w}×${d}`, unit:'feet'},
+    {label:'Gravel Fill',    value:gravelMt,          unit:'metric tonnes'},
+    {label:'Dirt to Remove', value:excMt,             unit:'mt'},
+    {label:'Total Mat. Cost',value:'$'+fmt(total),    unit:'incl. disposal', highlight:true},
+  ];
+
+  renderResults('results-gravel', cards, rows,
+    disposal.method==='triaxel' ? ['Dirt exceeds 7mt — triaxel removal applied at $550/load.'] : []);
+}
+
+// ── REMOVAL ─────────────────────────────────────────────────────
+function calcRemoval() {
+  const area   = parseFloat(document.getElementById('rm-area').value) || 0;
+  const depth  = parseFloat(document.getElementById('rm-depth').value) || 0;
+  const type   = document.getElementById('rm-type').value;
+  const method = document.getElementById('rm-method').value;
+  if (!area || !depth) return alert('Please enter area and depth');
+
+  const excCF   = area * (depth/12);
+  const excYd3  = round2(cf2yd3(excCF));
+  const excMt   = round2(yd32mt(excYd3, type === 'concrete' ? 2.0 : 1.4));
+
+  // Over 7mt always uses triaxel per AHS standard
+  const effectiveMethod = excMt > 7 ? 'triaxel' : method;
+
+  let cost = 0, binSize = '', loads = 0;
+
+  if (effectiveMethod === 'bin') {
+    if      (excMt <= 1) { cost = 225; binSize = '8yd bin (1mt)';  loads = 1; }
+    else if (excMt <= 2) { cost = 250; binSize = '8yd bin (2mt)';  loads = 1; }
+    else if (excMt <= 3) { cost = 275; binSize = '8yd bin (3mt)';  loads = 1; }
+    else if (excMt <= 4) { cost = 300; binSize = '8yd bin (4mt)';  loads = 1; }
+    else if (excMt <= 5) { cost = 325; binSize = '8yd bin (5mt)';  loads = 1; }
+    else if (excMt <= 6) { cost = 350; binSize = '8yd bin (6mt)';  loads = 1; }
+    else                 { cost = 400; binSize = '8yd bin (7mt)';  loads = 1; }
+  } else {
+    loads    = Math.ceil(excMt / 18);
+    cost     = loads * P.triaxel;
+    binSize  = `${loads} triaxel load${loads>1?'s':''} × 18mt`;
+  }
+
+  const rows = [
+    {name:binSize, qty:loads, unit:'load(s)', price:loads > 0 ? round2(cost/loads) : 0, cost:cost},
+  ];
+
+  const cards = [
+    {label:'Volume',         value:excYd3,        unit:'yd³'},
+    {label:'Weight',         value:excMt,         unit:'metric tonnes'},
+    {label:'Method',         value:effectiveMethod==='triaxel'?'Triaxel':'Bin', unit:excMt>7?'auto — exceeds 7mt':'selected'},
+    {label:'Loads Required', value:loads,         unit:effectiveMethod==='bin'?'bin(s)':'triaxel(s)'},
+    {label:'Removal Cost',   value:'$'+fmt(cost), unit:'total', highlight:true},
+  ];
+
+  const warns = excMt > 7 && method === 'bin' ? ['Volume exceeds 7mt — automatically switched to triaxel removal per AHS standard.'] : [];
+  renderResults('results-removal', cards, rows, warns);
+}
+
+// ── LABOUR CALCULATOR ────────────────────────────────────────────
+
+const CREW_RATES = { '2': 750, '3': 1050, '4': 1300, '5': 1550 };
+
+const COMMON_SCOPES = [
+  '— Select common scope —',
+  'Demo disposal',
+  'Excavation',
+  'Retaining walls',
+  'Concrete base under walls',
+  'Block steps',
+  'Interlock walkway',
+  'Interlock patio',
+  'Interlock porch',
+  'Interlock driveway',
+  'Interlock repair',
+  'Waterproofing porch',
+  'Armour stone wall',
+  'Gravel pit (soakaway)',
+  'Drainage system',
+  'Concrete pad',
+  'Polymeric sand',
+  'Copings',
+  'Face veneers',
+  'Drainage / weeping tile',
+  'Sod installation',
+  'Planting / plants',
+  'Lighting installation',
+  'Irrigation',
+  'Cleanup / disposal',
+  'Mobilization',
+  'Warranty work',
+  'Miscellaneous work',
+  'Custom — type below',
+];
+
+let scopeRowCount = 0;
+
+function addScopeRow(defaultText = '') {
+  scopeRowCount++;
+  const id = scopeRowCount;
+  const container = document.getElementById('scope-rows');
+  const div = document.createElement('div');
+  div.id = `scope-row-${id}`;
+  div.style.cssText = 'display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;';
+  div.innerHTML = `
+    <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+      <select id="scope-select-${id}" onchange="handleScopeSelect(${id})"
+        style="padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; font-family:'DM Sans',sans-serif; font-size:13px; background:white; outline:none; width:100%;">
+        ${COMMON_SCOPES.map(s => `<option value="${s}"${defaultText && s === 'Custom — type below' ? ' selected' : ''}>${s}</option>`).join('')}
+      </select>
+      <input type="text" id="scope-text-${id}"
+        placeholder="Type scope description (e.g. Block steps 5pc 5ft)"
+        style="padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; font-family:'DM Sans',sans-serif; font-size:13px; background:white; outline:none; width:100%;"
+        value="${defaultText.replace(/"/g, '&quot;')}">
+    </div>
+    <button class="remove-row" onclick="removeScopeRow(${id})" style="margin-top:2px;">✕</button>
+  `;
+  container.appendChild(div);
+}
+
+function handleCrewSelect() {
+  const val = document.getElementById('lab-crew').value;
+  const manual = document.getElementById('crew-manual');
+  if (val === 'custom') {
+    manual.style.display = 'block';
+    document.getElementById('lab-crew-name-manual').focus();
+  } else {
+    manual.style.display = 'none';
+  }
+}
+
+function getCrewInfo() {
+  const val = document.getElementById('lab-crew').value;
+  if (val === 'custom') {
+    const name = document.getElementById('lab-crew-name-manual').value.trim();
+    const id   = document.getElementById('lab-crew-id-manual').value.trim();
+    return { name, id, valid: !!(name && id) };
+  }
+  if (!val) return { name: '', id: '', valid: false };
+  const [name, id] = val.split('|');
+  return { name, id, valid: true };
+}
+
+function handleScopeSelect(id) {
+  const sel = document.getElementById(`scope-select-${id}`).value;
+  const txt = document.getElementById(`scope-text-${id}`);
+  if (sel === '— Select common scope —') {
+    // do nothing — user is browsing options
+  } else if (sel === 'Custom — type below') {
+    txt.value = '';
+    txt.focus();
+  } else {
+    txt.value = sel;
+  }
+}
+
+function removeScopeRow(id) {
+  const el = document.getElementById(`scope-row-${id}`);
+  if (el) el.remove();
+}
+
+function getScopeLines() {
+  const rows = document.querySelectorAll('[id^="scope-row-"]');
+  const lines = [];
+  rows.forEach(row => {
+    const id = row.id.replace('scope-row-', '');
+    const txt = document.getElementById(`scope-text-${id}`)?.value.trim();
+    if (txt) lines.push(txt);
+  });
+  return lines;
+}
+
+function updateLabourPreview() {
+  const days       = parseFloat(document.getElementById('lab-days').value) || 0;
+  const crewSize   = document.getElementById('lab-crew-size').value;
+  const rate       = CREW_RATES[crewSize] || 1050;
+  const autoSalary = round2(days * rate);
+  const matBy      = document.getElementById('lab-material-by')?.value || 'ahs';
+  const threshold  = matBy === 'crew' ? 50 : 17;
+
+  document.getElementById('lab-auto-salary').value = autoSalary > 0 ? '$' + fmt(autoSalary) : '—';
+
+  const revenue      = parseFloat(document.getElementById('lab-revenue').value) || 0;
+  const manualSalary = parseFloat(document.getElementById('lab-salary').value) || 0;
+  const salary       = manualSalary > 0 ? manualSalary : autoSalary;
+  const budget       = round2(revenue * (threshold / 100));
+
+  // Update budget label
+  const budgetField = document.getElementById('lab-budget');
+  budgetField.value = revenue > 0 ? '$' + fmt(budget) : '—';
+  // Update the field label dynamically
+  const budgetLabel = budgetField.closest('.field')?.querySelector('label');
+  if (budgetLabel) budgetLabel.textContent = `Labour Budget (${threshold}%)`;
+
+  if (revenue > 0 && salary > 0) {
+    const pct     = round2((salary / revenue) * 100);
+    const display = document.getElementById('labour-pct-display');
+    const num     = document.getElementById('labour-pct-number');
+    const label   = document.getElementById('labour-pct-label');
+    display.style.display = 'block';
+    num.textContent = pct + '%';
+    if (pct <= threshold) {
+      display.className = 'labour-pct green';
+      label.textContent = `OF REVENUE — ✅ ON TARGET (max ${threshold}%)`;
+    } else if (pct <= threshold * 1.15) {
+      display.className = 'labour-pct yellow';
+      label.textContent = `OF REVENUE — ⚠️ SLIGHTLY OVER ${threshold}%`;
+    } else {
+      display.className = 'labour-pct red';
+      label.textContent = `OF REVENUE — 🔴 OVER ${threshold}% BUDGET`;
+    }
+  } else {
+    document.getElementById('labour-pct-display').style.display = 'none';
+  }
+}
+
+function generateLabourMessage() {
+  const crew     = getCrewInfo();
+  const po       = document.getElementById('lab-po').value.trim();
+  const address  = document.getElementById('lab-address').value.trim();
+  const revenue  = parseFloat(document.getElementById('lab-revenue').value) || 0;
+  const days     = parseFloat(document.getElementById('lab-days').value) || 0;
+  const crewSize = document.getElementById('lab-crew-size').value;
+  const rate     = CREW_RATES[crewSize] || 1050;
+  const autoSalary = round2(days * rate);
+  const manualSalary = parseFloat(document.getElementById('lab-salary').value) || 0;
+  const salary   = manualSalary > 0 ? manualSalary : autoSalary;
+  const note     = document.getElementById('lab-note').value.trim();
+
+  if (!crew.valid) return alert('Please select a crew or enter crew name and ID manually.');
+  if (!po)        return alert('Please enter the PO number.');
+  if (!address)   return alert('Please enter the job address.');
+  if (revenue === 0) return alert('Please enter the job revenue.');
+
+  const scopes = getScopeLines();
+  if (scopes.length === 0) return alert('Please add at least one scope line.');
+
+  const matBy     = document.getElementById('lab-material-by')?.value || 'ahs';
+  const threshold = matBy === 'crew' ? 50 : 17;
+  const pct = revenue > 0 && salary > 0 ? round2((salary / revenue) * 100) : 0;
+
+  let msg = `${crew.name} #${crew.id}\n`;
+  msg += `PO ${po}\n`;
+  msg += `${address}\n`;
+  msg += `Material: ${matBy === 'crew' ? 'Crew supply' : 'AHS supply'}\n\n`;
+  scopes.forEach(s => { msg += `${s}\n`; });
+  msg += `\n`;
+  msg += `RM- ${fmt(revenue)}\n`;
+  if (salary > 0) msg += `Salary $${fmt(salary)}\n`;
+  if (pct > 0)    msg += ` ${pct}% (max ${threshold}%)\n`;
+  if (days > 0)   msg += `${days} days ${crewSize} guys`;
+  if (note)       msg += `\n\nNote: ${note}`;
+
+  document.getElementById('telegram-text').textContent = msg;
+  document.getElementById('labour-output').style.display = 'block';
+  document.getElementById('copy-btn').textContent = '📋 COPY MESSAGE';
+  document.getElementById('copy-btn').className = 'copy-btn';
+}
+
+function copyTelegram() {
+  const text = document.getElementById('telegram-text').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ COPIED!';
+    btn.className = 'copy-btn copied';
+    setTimeout(() => {
+      btn.textContent = '📋 COPY MESSAGE';
+      btn.className = 'copy-btn';
+    }, 2500);
+  }).catch(() => {
+    // Fallback for HTTP or blocked clipboard
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ COPIED!';
+    btn.className = 'copy-btn copied';
+    setTimeout(() => {
+      btn.textContent = '📋 COPY MESSAGE';
+      btn.className = 'copy-btn';
+    }, 2500);
+  });
+}
+
+// ── PDF CONTRACT READER ──────────────────────────────────────────
+
+let extractedPdfData = null;
+let pdfJsLoading = null; // deduplication guard for concurrent calls
+
+// Load PDF.js from CDN — sets workerSrc and silences console warnings
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve();
+  if (pdfJsLoading) return pdfJsLoading;
+  pdfJsLoading = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    script.onload = () => {
+      // Set workerSrc BEFORE any getDocument call to avoid "fake worker" warning
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      // Suppress all PDF.js console warnings (glyf table, encoding, etc.)
+      window.pdfjsLib.verbosity = 0;
+      resolve();
+    };
+    script.onerror = () => reject(new Error('Failed to load PDF.js'));
+    document.head.appendChild(script);
+  });
+  return pdfJsLoading;
+}
+
+function handlePdfDrop(event) {
+  event.preventDefault();
+  document.getElementById('pdf-drop-zone').style.borderColor = 'rgba(232,107,46,0.4)';
+  const file = event.dataTransfer.files[0];
+  if (file && file.type === 'application/pdf') processPdf(file);
+  else showPdfError('Please upload a PDF file.');
+}
+
+function handlePdfUpload(event) {
+  const file = event.target.files[0];
+  if (file) processPdf(file);
+}
+
+async function processPdf(file) {
+  document.getElementById('pdf-drop-zone').style.display = 'none';
+  document.getElementById('pdf-processing').style.display = 'block';
+  document.getElementById('pdf-result').style.display = 'none';
+  document.getElementById('pdf-error').style.display = 'none';
+  document.getElementById('pdf-status').textContent = 'Loading PDF reader...';
+
+  try {
+    await loadPdfJs();
+    document.getElementById('pdf-status').textContent = 'Reading contract...';
+
+    // Read PDF as ArrayBuffer
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+    // Extract page 1 separately just for PO number and address (cover page)
+    let page1Text = '';
+    try {
+      const p1 = await pdf.getPage(1);
+      const p1content = await p1.getTextContent();
+      page1Text = p1content.items.map(it => it.str).join(' ');
+    } catch(e) {}
+
+    // Extract text starting from page 2 (page 1 is cover page with noise)
+    // If PDF has only 1 page, fall back to using page 1 for everything
+    const startPage = pdf.numPages >= 2 ? 2 : 1;
+    let fullText = '';
+    for (let i = startPage; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      const lineMap = {};
+      for (const item of content.items) {
+        if (!item.str || !item.str.trim()) continue;
+        const y = Math.round(item.transform[5]);
+        if (!lineMap[y]) lineMap[y] = [];
+        lineMap[y].push({ x: item.transform[4], str: item.str });
+      }
+      const ys = Object.keys(lineMap).map(Number).sort((a, b) => b - a);
+      for (const y of ys) {
+        const sorted = lineMap[y].sort((a, b) => a.x - b.x);
+        fullText += sorted.map(it => it.str).join(' ').trim() + '\n';
+      }
+      fullText += '\n';
+    }
+
+    // Trim to content starting from "ESTIMATE" header
+    const estimateIdx = fullText.search(/^ESTIMATE\b/im);
+    if (estimateIdx > 0) fullText = fullText.substring(estimateIdx);
+
+    // Keep full text (including signature page) for revenue/PO/address extraction
+    const combinedForFields = page1Text + '\n' + fullText;
+
+    // Truncate at signature/totals page for scope extraction only
+    let scopeText = fullText;
+    const stopMatch = scopeText.search(/^(Quote subtotal|Adjusted subtotal|Liner to be provided|Updated Deposit Structure|Client to provide)/im);
+    if (stopMatch > 0) scopeText = scopeText.substring(0, stopMatch);
+
+    document.getElementById('pdf-status').textContent = 'Extracting contract details...';
+
+    const basic = parseContractBasicFields(combinedForFields);
+    const aiScopes = extractScopesFromText(scopeText);
+
+    const parsed = {
+      address: basic.address,
+      po: basic.po,
+      revenue: basic.revenue,
+      scopes: aiScopes  // array of {name, price, optional}
+    };
+    extractedPdfData = parsed;
+
+    // Show preview
+    document.getElementById('pdf-processing').style.display = 'none';
+    document.getElementById('pdf-result').style.display = 'block';
+    document.getElementById('pdf-drop-zone').style.display = 'block';
+
+    const esc = s => s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+    const preview = document.getElementById('pdf-preview');
+    preview.innerHTML = `
+      <div style="margin-bottom:8px;"><span style="color:rgba(255,255,255,0.5);">Address:</span>
+        <input id="preview-address" value="${esc(parsed.address || '')}" placeholder="Enter manually"
+          style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); border-radius:4px; color:white; padding:4px 8px; font-size:13px; width:100%; margin-top:4px; outline:none;">
+      </div>
+      <div style="margin-bottom:8px;"><span style="color:rgba(255,255,255,0.5);">PO Number:</span>
+        <input id="preview-po" value="${esc(parsed.po || '')}" placeholder="Enter manually"
+          style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); border-radius:4px; color:white; padding:4px 8px; font-size:13px; width:100%; margin-top:4px; outline:none;">
+      </div>
+      <div style="margin-bottom:12px;"><span style="color:rgba(255,255,255,0.5);">Revenue ($):</span>
+        <input id="preview-revenue" value="${esc(parsed.revenue || '')}" placeholder="Enter manually" type="number"
+          style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); border-radius:4px; color:white; padding:4px 8px; font-size:13px; width:100%; margin-top:4px; outline:none;">
+      </div>
+      <div style="color:rgba(255,255,255,0.5); margin-bottom:6px;">Scopes (${parsed.scopes.length} found) — uncheck to exclude:</div>
+      <div id="preview-scopes">
+        ${parsed.scopes.map((s, i) => {
+          const label = s.price ? `${esc(s.name)} — $${Number(s.price).toLocaleString()}` : esc(s.name);
+          const optTag = s.optional ? ' <span style="color:var(--orange);font-size:10px;">[OPT]</span>' : '';
+          return `
+          <label style="display:flex; align-items:flex-start; gap:8px; margin-bottom:6px; cursor:pointer;">
+            <input type="checkbox" ${s.optional ? '' : 'checked'} data-scope="${i}"
+              style="margin-top:3px; accent-color:var(--orange); flex-shrink:0;">
+            <span style="color:rgba(255,255,255,0.8); font-size:12px; line-height:1.5;">${label}${optTag}</span>
+          </label>`;
+        }).join('')}
+      </div>
+    `;
+
+    document.getElementById('pdf-drop-zone').innerHTML = `
+      <div style="font-size:20px; margin-bottom:6px;">✅</div>
+      <div style="color:rgba(255,255,255,0.8); font-size:13px; font-weight:600;">${file.name}</div>
+      <div style="color:rgba(255,255,255,0.4); font-size:11px; margin-top:4px; cursor:pointer;" onclick="resetPdfUpload()">Upload different file</div>
+    `;
+
+  } catch (err) {
+    document.getElementById('pdf-processing').style.display = 'none';
+    document.getElementById('pdf-drop-zone').style.display = 'block';
+    showPdfError('Could not read PDF. Make sure it is a text-based PDF (not a scanned image). Error: ' + err.message);
+  }
+}
+
+function parseContractBasicFields(text) {
+  // Extract PO number — SumoQuote uses "Project #" format
+  let po = '';
+  const poMatch = text.match(/Project\s*#\s*([A-Z0-9\-]+)/i)
+    || text.match(/\bProject\s+Number\s*:?\s*([A-Z0-9\-]+)/i)
+    || text.match(/\bPO\s*#?\s*:?\s*([0-9]{4,10})\b/i)
+    || text.match(/\bContract\s*#?\s*:?\s*([0-9]{4,10})\b/i);
+  if (poMatch) po = poMatch[1].trim();
+
+  // Extract address — Ontario address patterns
+  let address = '';
+  const addrMatch = text.match(/\d+\s+[A-Za-z][A-Za-z0-9\s,]+(?:Ave|Avenue|St|Street|Rd|Road|Dr|Drive|Blvd|Boulevard|Cres|Crescent|Way|Court|Ct|Lane|Ln|Place|Pl)[,\s]+(?:[A-Za-z\s]+,\s*)?(?:ON|Ontario)/i)
+    || text.match(/\d+\s+[A-Za-z][A-Za-z0-9\s,]{5,40}(?:Ave|Avenue|St|Street|Rd|Road|Dr|Drive|Blvd|Cres|Way|Court|Lane|Place)/i);
+  if (addrMatch) address = addrMatch[0].replace(/\s+/g, ' ').trim();
+
+  // Extract revenue — priority: Adjusted subtotal > Quote subtotal (both pre-HST)
+  // These live on the signature page so we use combinedForFields, not the truncated fullText
+  let revenue = '';
+  const adjMatch = text.match(/Adjusted\s+subtotal\s+\$?([\d,]+(?:\.\d{2})?)/i);
+  if (adjMatch) {
+    revenue = adjMatch[1].replace(/,/g, '');
+  } else {
+    const quoteMatch = text.match(/Quote\s+subtotal\s+\$?([\d,]+(?:\.\d{2})?)/i);
+    if (quoteMatch) {
+      revenue = quoteMatch[1].replace(/,/g, '');
+    }
+  }
+  // No fallback to largest amount — better to leave blank than populate wrong number
+
+  return { address, po, revenue };
+}
+
+function extractScopesFromText(text) {
+  const lines = text.split(/\n/).map(l => l.trim()).filter(Boolean);
+  const results = [];
+  const seenNames = new Set();
+
+  // SumoQuote structure: each item block ends with a standalone "$X,XXX.XX" price line.
+  // Strategy: split the text into blocks by price lines, then grab the FIRST meaningful
+  // line of each block as the title.
+
+  const isPrice = (l) => /^\$[\d,]+\.\d{2}$/.test(l);
+
+  const isSectionHeader = (l) => /^(ESTIMATE|Description Line total|Permit|Pool|Garden Beds|Access|Landscape Lights|New Raised Garden Beds|Pool Steps Upgrade|Interlocking Back Yard|Interlocking Patio \(Under Deck\)|Deck Waterproofing & Ceiling|Deck Waterproofing and Ceiling|Water Management Solution|Basement Walkout \(Flagstone\)|Auto Cover \(OPTIONAL\)|Outdoor|Feature Wall|Fire Place|Artificial Turf)$/i.test(l.trim());
+
+  // A valid title: short, starts with uppercase, not a description sentence, not noise
+  const isValidTitle = (l) => {
+    if (!l || l.length < 3 || l.length > 70) return false;
+    if (isPrice(l)) return false;
+    if (isSectionHeader(l)) return false;
+    if (/^[a-z]/.test(l)) return false;                          // starts lowercase = description
+    if (/\.$/.test(l)) return false;                             // ends with period = sentence
+    if (/ - \$/.test(l)) return false;                           // equipment breakdown line
+    // Explicit sentence/description starters (uppercase but still descriptions)
+    if (/^(To |Based |For |If |All |Once |After |Each |Carefully|This |Our |Your |The |A |An |We |Providing|Lay |Remove |Pour |Form |Set |Place |Mark |Cut |Spread |Compact |Connect |Inspect |Ensure |Apply |Attach|Include|Position|Secure|Overlap|Clean |Check |Install |Excavate|Prepare|Gather|Perform|Provide|Confirm|Grind |Conduct|Dig |Roll |Seam |Groom |Measure|Arrange|Mix |Fill |Fold |Extend|Backfill)/i.test(l)) return false;
+    if (/^(Step |Size:|Total LFT|SQFT:|LFT:|SKU:|Scope:|Quantity:|Service Description:|Included Equipment:|Materials Included:|Important Note:|Note:|Warranty|AHS |Action Home|100-Watt|Maintenance Kit|Pentair|Challenger|Blaze |NEFL|Lights Options|Up lights|Path lights|Garden lights|Fence lights|Coping lights|City |Timelines|Final price|Optional One|The warranty)/i.test(l)) return false;
+    return true;
+  };
+
+  // Split into blocks: everything between two consecutive price lines
+  // Each block = [lines between prev price and next price]
+  let blockStart = 0;
+  const blocks = []; // {lines: [], price: number|null}
+
+  for (let i = 0; i < lines.length; i++) {
+    if (isPrice(lines[i])) {
+      const price = parseFloat(lines[i].replace(/[$,]/g, ''));
+      blocks.push({ lines: lines.slice(blockStart, i), price: price > 0 ? price : null });
+      blockStart = i + 1;
+    }
+  }
+  // Last block (no trailing price)
+  if (blockStart < lines.length) {
+    blocks.push({ lines: lines.slice(blockStart), price: null });
+  }
+
+  for (const block of blocks) {
+    // Find the FIRST valid title line in this block
+    let title = null;
+    for (const l of block.lines) {
+      if (isValidTitle(l)) {
+        // Strip ($15,000) hints, (OPTIONAL), trailing $X,XXX.XX from name
+        title = l
+          .replace(/\s*\(\$[\d,]+(?:\.\d{2})?\)/g, '')
+          .replace(/\s*\(optional\)/gi, '')
+          .replace(/\s+\$[\d,]+\.\d{2}$/, '')
+          .replace(/\s+/g, ' ').trim();
+        break;
+      }
+    }
+    if (!title || title.length < 3) continue;
+
+    const key = title.toLowerCase();
+    if (seenNames.has(key)) continue;
+    seenNames.add(key);
+
+    const isOptional = block.lines.some(l => /\(optional\)/i.test(l)) ||
+      /\(optional\)/i.test(title);
+
+    results.push({ name: title, price: block.price, optional: isOptional });
+  }
+
+  // Handle inline-price title lines (e.g. "Basement Walkout (Flagstone) (OPTIONAL) $13,460.00")
+  // These don't have a standalone price line — the price is on the title itself
+  for (const l of lines) {
+    const m = l.match(/^(.+?)\s+\$(\d[\d,]+\.\d{2})$/);
+    if (!m) continue;
+    const rawName = m[1].trim();
+    const price = parseFloat(m[2].replace(/,/g, ''));
+    if (!isValidTitle(rawName)) continue;
+    const name = rawName
+      .replace(/\s*\(\$[\d,]+(?:\.\d{2})?\)/g, '')
+      .replace(/\s*\(optional\)/gi, '')
+      .replace(/\s+/g, ' ').trim();
+    if (!name || name.length < 3) continue;
+    const key = name.toLowerCase();
+    if (seenNames.has(key)) continue;
+    seenNames.add(key);
+    const isOptional = /\(optional\)/i.test(l);
+    results.push({ name, price: price > 0 ? price : null, optional: isOptional });
+  }
+
+  return results;
+}
+
+function applyPdfData(btn) {
+  // Read from editable preview fields
+  const address = document.getElementById('preview-address')?.value.trim() || '';
+  const po      = document.getElementById('preview-po')?.value.trim() || '';
+  const revenue = document.getElementById('preview-revenue')?.value.trim() || '';
+
+  // Get checked scopes only
+  const checkedScopes = [];
+  document.querySelectorAll('#preview-scopes input[type="checkbox"]:checked').forEach(cb => {
+    const idx = parseInt(cb.dataset.scope);
+    const s = extractedPdfData?.scopes[idx];
+    if (s) {
+      // Format as "Scope Name — $X,XXX" or just "Scope Name" if no price
+      const label = s.price ? `${s.name} — $${Number(s.price).toLocaleString()}` : s.name;
+      checkedScopes.push(label);
+    }
+  });
+
+  if (address) document.getElementById('lab-address').value = address;
+  if (po)      document.getElementById('lab-po').value = po;
+  if (revenue) document.getElementById('lab-revenue').value = revenue;
+
+  // Clear scope rows and add selected ones
+  document.getElementById('scope-rows').innerHTML = '';
+  scopeRowCount = 0;
+  if (checkedScopes.length > 0) {
+    checkedScopes.forEach(scope => addScopeRow(scope));
+  } else {
+    addScopeRow(); addScopeRow(); addScopeRow();
+  }
+
+  updateLabourPreview();
+
+  // Flash button green
+  if (btn) {
+    const original = btn.textContent;
+    btn.textContent = '✅ FORM FILLED!';
+    btn.style.background = '#2D6A4F';
+    setTimeout(() => {
+      btn.textContent = original;
+      btn.style.background = 'var(--orange)';
+    }, 2000);
+  }
+
+  // Scroll to job info fields
+  const addressField = document.getElementById('lab-address');
+  if (addressField) addressField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function resetPdfUpload() {
+  extractedPdfData = null;
+  document.getElementById('pdf-result').style.display = 'none';
+  document.getElementById('pdf-error').style.display = 'none';
+  document.getElementById('pdf-upload-input').value = '';
+  document.getElementById('pdf-drop-zone').style.display = 'block';
+  document.getElementById('pdf-drop-zone').innerHTML = `
+    <div style="font-size:32px; margin-bottom:8px;">📁</div>
+    <div style="color:rgba(255,255,255,0.8); font-size:14px; font-weight:600;">Tap to upload PDF</div>
+    <div style="color:rgba(255,255,255,0.4); font-size:12px; margin-top:4px;">or drag and drop</div>
+  `;
+}
+
+function showPdfError(msg) {
+  const el = document.getElementById('pdf-error');
+  el.style.display = 'block';
+  el.textContent = '⚠️ ' + msg;
+}
+
+// Init with 3 empty scope rows
+document.addEventListener('DOMContentLoaded', () => {
+  addScopeRow(); addScopeRow(); addScopeRow();
+});
+</script>
+</body>
+</html>
